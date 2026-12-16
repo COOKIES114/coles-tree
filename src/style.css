@@ -29,13 +29,6 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 button:disabled{opacity:.42;cursor:default}
 footer,dialog{background:var(--paper);box-shadow:0 10px 40px #152d281c,0 2px 5px #1427190a;border:1px solid #fff9;backdrop-filter:blur(20px);color:var(--ink)}
 footer{position:fixed;bottom:max(4.3vh,env(safe-area-inset-bottom),18px);left:50%;transform:translateX(-50%);padding:9px;border-radius:20px;gap:8px;font-size:15px}
-.unit{height:40px;padding:0 15px 0 12px;gap:8px;position:relative;font-weight:710;letter-spacing:-.016em}
-.unit:after{content:'';width:1px;height:26px;position:absolute;right:-4px;background:var(--line)}
-.unit>svg{width:22px;height:22px;color:#41554d}
-.step{margin-left:6px;gap:2px;text-align:center}
-.step button{background:#edf0eb;font-size:19px;font-weight:540;width:31px;min-height:31px;padding:0 0 2px;border-radius:50%}
-.step button:hover:enabled{background:#dce5db}
-output{min-width:29px;text-align:center;font-size:16px}
 .tools{gap:0}
 .tools svg{width:19px}
 .action{background:var(--ink);color:#fff;min-height:50px;min-width:138px;padding:0 20px;border-radius:13px;font-weight:740;font-size:16px}
@@ -118,3 +111,31 @@ h3{margin:20px 0 5px;font-size:16px}
 #members button{padding-left:59px;min-height:62px}
 #members img{position:absolute;left:7px;width:44px;height:47px;top:50%;transform:translateY(-50%);background:#e0e8e4;border-radius:9px}
 @media(max-width:500px){#members button{padding:7px 4px 7px 41px;font-size:12px}#members small{font-size:10px}#members img{width:33px;height:38px;left:4px}#members button[aria-pressed=true]::after{display:none}}
+
+body::before{content:'';position:fixed;z-index:1;pointer-events:none;inset:0 0 auto;height:17vh;background:linear-gradient(#e7f3efc4,transparent)}
+header,#score,footer,#rule,#notice,#victory{z-index:2}
+.squad{display:flex;align-items:center;gap:4px;padding-right:9px;border-right:1px solid var(--line)}
+.pick{height:54px;gap:7px;padding:4px 11px 4px 4px;border:2px solid transparent;font-weight:780}
+.pick img{width:42px;height:42px;border-radius:8px;background:#f7dcd1}
+#cole img{background:#c4e3f3}
+.pick output{font-size:13px;color:#747d7d}
+.pick[aria-pressed=true],.pick[aria-pressed=true]:enabled:hover{border-color:#d56648;background:#fff3ec}
+#cole[aria-pressed=true],#cole[aria-pressed=true]:enabled:hover{border-color:#2586be;background:#e6f5fc}
+#erase[aria-pressed=true]{background:#fde4dc;color:var(--red)}
+.tools button:not(#cast){width:37px;padding:0}
+#hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(4.3vh,18px) + 86px);font-size:13px;color:#213932;background:#ffffffdb;box-shadow:0 2px 12px #1731240e;font-weight:720;pointer-events:none;padding:7px 14px;border-radius:22px;white-space:nowrap}
+#report{background:var(--paper);margin:15px auto;padding:14px 22px;max-width:min(510px,92vw);border-radius:17px;box-shadow:0 6px 24px #22392218}
+#report strong{font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
+#names{margin-top:6px;font-size:15px;line-height:1.65}
+#victory h2,#stats{text-shadow:0 1px 8px #ffffffbd}
+@media(max-width:940px){.action kbd{display:none}.pick{padding-right:5px;gap:4px;font-size:14px}.tools button:not(#cast){width:33px}.squad{padding-right:4px;gap:1px}.pick img{width:32px;height:36px}#setup{gap:4px;padding:6px}#fight{min-width:97px;padding:0 11px}}
+@media(max-width:760px){
+ #setup{display:grid;grid-template-columns:1fr auto;gap:4px;width:min(420px,97vw)}
+ .squad{border:0;grid-column:1/-1;justify-content:space-between;padding:0}
+ .pick{flex:1;font-size:13px;height:47px;padding:2px;gap:4px}
+ .tools button:not(#cast){width:32px}#hint{bottom:135px;font-size:12px}
+ #fight{min-width:78px;font-size:14px}.tools{justify-content:space-around}
+}
+@media(max-width:378px){#setup .tools button:not(#cast){width:26px}#fight svg{display:none}.pick img{width:27px;height:30px}.pick{font-size:12px}#cast{font-size:12px;padding:0 5px}}
+@media(max-height:540px) and (min-width:550px){#setup{display:flex;width:auto}#hint{bottom:73px;font-size:11px;padding:4px 10px}#setup .pick{height:40px;font-size:12px;padding:2px 4px}#setup .tools button:not(#cast){width:27px}#setup .pick img{width:28px;height:30px}#cast{padding:0 5px}#report{margin:6px auto;padding:7px 12px}#names{font-size:12px}#victory{top:13%}}
+@media(max-height:540px) and (max-width:680px){.pick img{display:none}#fight svg{display:none}#fight{min-width:61px}#setup .pick{padding:1px}}

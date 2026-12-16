@@ -10,14 +10,14 @@ function turn(a,b,dt){
 }
 export class Fight{
   constructor(layout,emit=()=>{},rule=-1){
-    this.rule=rule;this.nextEvent=.59;this.control=null;
+    this.eliminations=[];this.rule=rule;this.nextEvent=.59;this.control=null;
     this.rules=new Set(layout.map(u=>u.id).filter(Number.isInteger));
     if(rule>=0)this.rules.add(rule);
     this.emit=emit;this.time=0;this.kos=0;this.combo=0;this.last=-5;this.best=0;this.cool=0;
     this.units=layout.map((p,i)=>({...p,i,hero:p.type==='cole',guest:isGuest(p.id),bank:0,sway:0,vx:0,vz:0,y:0,vy:0,lean:0,tilt:0,spin:0,
       phase:i*1.651,walk:0,wind:0,punch:0,delay:.5+(i*37%10)*.068,stagger:0,dead:false,
       facing:p.type==='cole'?.81:-.82,rad:radius(p.type),side:1,hop:0,swivel:0,
-      size:1,guard:p.type!=='cole'&&this.has(6),immune:0,evaded:false}));
+      hp:p.type==='cole'?Infinity:p.id!=null?6:p.type==='tree'?4:3,size:1,guard:p.type!=='cole'&&this.has(6),immune:0,evaded:false}));
     this.heroes=this.units.filter(u=>u.hero);
     this.cole=this.heroes[0]||{x:-4,z:0};
     this.foes=this.units.filter(u=>!u.hero);
@@ -35,6 +35,13 @@ export class Fight{
       const a=aim(from,u);u.vx=Math.sin(a)*6;u.vz=Math.cos(a)*6;
       this.emit('guard',u);return;
     }
+    u.hp-=boost>1.2?2:1;
+    if(u.hp>0){
+      const a=aim(from,u);
+      u.vx=Math.sin(a)*5.86;u.vz=Math.cos(a)*5.86;u.stagger=1;u.immune=.238;
+      u.sway+=4;this.emit('bump',u);return;
+    }
+    this.eliminations.push(u);
     u.dead=true;u.down=0;u.bounces=0;this.kos++;
     const a=aim(from,u)+(Math.random()-.5)*.321;
     const power=(u.type==='tree'?5.35:7.42)*boost;
@@ -51,7 +58,7 @@ export class Fight{
   }
   swing(){
     if(this.cool>0||!this.remaining||!this.heroes.length)return false;
-    this.cool=1.1;
+    this.cool=1.71;
     this.cole.wind=.17;this.cole.punch=0;this.cole.power=true;
     return true;
   }
@@ -61,7 +68,7 @@ export class Fight{
     if(live.length&&this.time>=this.nextEvent){
       this.nextEvent+=2.7;
       if(this.has(2)){
-        const trees=live.filter(u=>u.type==='tree'),goblins=live.filter(u=>u.type==='goblin');
+        const trees=live.filter(u=>u.type==='tree'),goblins=live.filter(u=>u.type!=='tree');
         const queue=[];
         while(trees.length||goblins.length){
           if(trees.length)queue.push(trees.pop());
@@ -128,7 +135,7 @@ export class Fight{
       const steer=control&&Math.hypot(control.x,control.z)>.01;
       const dir=steer&&dist>1.6?Math.atan2(control.x,control.z):aim(u,target);
       u.facing=turn(u.facing,hero&&target===u?.18:dir,dt);
-      let speed=hero?3.67:tree?1.28:2.25;
+      let speed=hero?2.75:tree?1.09:1.57;
       if(!hero&&this.has(7))speed*=2;
       if(u===this.giant)speed*=2.3;
       if(!hero&&this.has(1)&&this.time<.93){
@@ -146,7 +153,7 @@ export class Fight{
         if(u.wind>0){
           speed*=hero?.28:.15;u.wind-=dt;
           if(u.wind<=0){
-            u.wind=0;u.punch=1;u.delay=hero?.51:tree?1.45:1.06;
+            u.wind=0;u.punch=1;u.delay=hero?.733:tree?1.45:1.06;
             if(hero){
               // The Chromebook sweeps across a short arc in front of Cole.
               this.emit('swing',u);

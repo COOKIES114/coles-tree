@@ -1,7 +1,8 @@
 // World coordinates: blue deploys west of the river stripe, red to its east.
 export const X=14,Z=9,limit=48,blueLimit=8;
 export const radius=t=>t==='tree'?.82:t==='cole'||t==='guest'?.65:.53;
-export function initial(){
+export function initial(){return []}
+export function sample(){
   return [
     {type:'cole',x:-5.55,z:.5},
     {type:'tree',x:6.7,z:-3.35},{type:'tree',x:7.85,z:1.1},
@@ -33,12 +34,20 @@ export function place(layout,type,id){
     const nearest=Math.min(...layout.map(u=>Math.hypot(u.x-x,u.z-z)-radius(type)-radius(u.type)));
     if(nearest>score){best={type,x,z,id};score=nearest}
   }
+  if(!best){
+    for(let x=1;x<=X&&!best;x+=.2)for(let z=-Z;z<=Z;z+=.2){
+      const px=blue?-x:x;
+      if(!check(layout,type,px,z)){best={type,x:px,z,id};break}
+    }
+  }
   if(best)layout.push(best);
   return best||null;
 }
 export function arrange(layout){
   const copy=layout.slice();layout.length=0;
-  for(const u of copy)place(layout,u.type,u.id);
+  for(const u of copy)if(!place(layout,u.type,u.id)){
+    layout.splice(0,layout.length,...copy);formation(layout,'line');return;
+  }
 }
 export function formation(layout,kind){
   if(kind==='scatter'){arrange(layout);return}
