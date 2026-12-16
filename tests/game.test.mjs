@@ -15,7 +15,7 @@ function simulate(setup,rule,swing){
   for(const unit of fight.units)for(const key of ['x','z','y','vx','vz','tilt'])assert.ok(Number.isFinite(unit[key]),key);
 }
 test('rig joints and all costume attachments',()=>{
-  for(const type of ['cole','tree','goblin']){
+  for(const type of ['cole','bird','goblin']){
     const model=actor(type);
     assert.equal(model.head.name,'head');assert.equal(model.legs[1].name,'leg1');assert.equal(model.arms[0].name,'arm-1');
     villains.forEach(([,t],i)=>{if(t===type)dress(model,i)});
@@ -27,7 +27,7 @@ test('the sample battle completes and leaves the original formation intact',()=>
 });
 for(let i=-1;i<presets.length;i++){
   test('infinite health, lone enemy and full crowd in '+(presets[i]?.[1]||'Classic'),()=>{
-    for(const type of ['tree','goblin']){
+    for(const type of ['bird','goblin']){
       const a=sample().slice(0,1);
       place(a,type);simulate(a,i,false);
       while(a.length<=limit)place(a,type);
@@ -78,13 +78,13 @@ test('every guest has an articulated body, an ability, and finite airborne joint
 test('Crowds and every formation fit their deployment zones',()=>{
   const a=[];
   for(let i=0;i<8;i++)place(a,'cole');
-  for(let i=0;i<48;i++)place(a,'tree');
+  for(let i=0;i<48;i++)place(a,'bird');
   assert.equal(a.length,56);
   for(const kind of ['wedge','line','column','scatter']){
     formation(a,kind);
     a.forEach(({type,x,z},i)=>assert.equal(check(a,type,x,z,i),'',kind+' at '+x+', '+z));
   }
-  assert.ok(check([], 'tree',-2,0));
+  assert.ok(check([], 'bird',-2,0));
   assert.ok(check([], 'cole',-X-1,Z));
   simulate(a,-1,false);
 });

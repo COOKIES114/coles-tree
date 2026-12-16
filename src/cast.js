@@ -1,3 +1,4 @@
+import {bird} from './birds.js';
 import {guest} from './guests.js';
 import {isGuest} from './profiles.js';
 import {chromebook} from './chromebook.js';
@@ -137,49 +138,7 @@ function goblin(body,head,arm,leg){
     spike.rotation.x=-.36-k*.158;
   }
 }
-function tree(body,head,arm,leg){
-  const bark=0x814c32,light=0xaa7045,dark=0x562921;
-  tube(body,bark,0,.739,0,.476,.554,.751,9);
-  for(const s of sides){
-    const a=arm(s,.508,1.457),l=leg(s,.273,.604);
-    branch(a,light,[0,0,0],[s*.256,-.42,.077],.17,.142);
-    branch(a,bark,[s*.251,-.393,.07],[s*.203,-.84,.184],.151,.189);
-    branch(a,bark,[s*.194,-.513,.091],[s*.561,-.252,.01],.092,.045);
-    rock(a,0x749b42,.552*s,-.242,.017,.2,.102,.164).rotation.z=s*.512;
-    box(a,0x71391e,s*.205,-.87,.197,.368,.334,.395,.159);
-    for(let k=0;k<3;k++)box(a,light,s*(.094+.111*k),-.94,.361,.097,.259,.164,.137);
-    tube(l,0x713921,0,-.256,0,.166,.229,.49);
-    box(l,bark,0,-.462,.036,.439,.281,.532,.16);
-    for(let k=0;k<3;k++)branch(l,light,[s*(k-1)*.147,-.427,.151],[s*(k-1)*.21,-.554,.479-Math.abs(k-1)*.092],.123,.056);
-  }
-  const h=head(1.533);
-  box(h,light,0,-.051,0,1.065,1.284,.958,.174);
-  for(const s of sides) {
-    box(h,bark,s*.487,-.064,.051,.148,1.28,.711,.12).rotation.z=-s*.055;
-    branch(h,bark,[s*.32,.14,0],[s*.866,.613,-.066],.168,.105);
-    branch(h,light,[s*.841,.59,-.07],[s*1.052,1.14,-.083],.122,.061);
-    branch(h,bark,[s*.955,.884,-.045],[s*1.221,.916,-.035],.078,.045);
-    const knot=rock(h,dark,s*.536,-.303,.058,.077,.178,.135);knot.rotation.x=-.265;
-    rock(h,0xe4934d,s*.583,-.303,.058,.045,.119,.085).rotation.x=-.265;
-    for(let k=0;k<3;k++){
-      const x=s*(.12+k*.118);
-      patch(h,bark,[[x,.19],[x+.047,.584],[x-.01,.542]],.477,.008,0);
-      patch(h,bark,[[x,-.351-k*.063],[x+.037,-.697],[x-.029,-.679]],.474,.007,0);
-    }
-    box(h,0x6f381d,.374*s,-.017,.483,.082,.39,.068,.09).rotation.z=s*.09;
-  }
-  eyes(h,.039,.491,.225,.25,.179,.32,0x341b18,0xffcf24,0x48251c);
-  box(h,bark,0,-.081,.529,.188,.144,.15,.21);
-  patch(h,0x412024,[[-.354,-.259],[-.215,-.201],[-.076,-.257],[.074,-.19],[.196,-.23],[.336,-.194],[.243,-.329],[.082,-.304],[-.086,-.362],[-.217,-.29],[-.308,-.332]],.489,.023,.006);
-  // Faceted overlapping foliage. Keep the eyes visible from the high camera.
-  for(const [x,y,z,r,c] of [
-    [0,.667,-.077,.799,0x347347],[-.547,.653,.021,.526,0x4b884d],[.582,.744,.034,.579,0x639549],
-    [-.299,1.131,-.058,.653,0x77a341],[.299,1.153,-.212,.535,0x91b84a],
-    [-.085,.756,.315,.48,0x68983b],[-.704,1.029,-.056,.326,0x7fa640],[.289,1.038,.287,.358,0x91b24c]
-  ])rock(h,c,x,y,z,r,r*.822,r*.813).rotation.y=y*4;
-  for(const s of sides)rock(h,0xaccc64,.24*s,1.6,0,.251,.096,.137).rotation.z=s*.613;
-}
-const models={cole,goblin,tree},templates=new Map();
+const models={cole,goblin,bird},templates=new Map();
 export function actor(type,id){
   if(isGuest(id))type=id;
   if(!templates.has(type)){
@@ -197,7 +156,7 @@ export function actor(type,id){
     templates.set(type,g);
   }
   const puppet=templates.get(type).clone(),root=group(),pivot=group(root);
-  const mid=isGuest(type)?1.32:{cole:1.615,goblin:.81,tree:1.41}[type];
+  const mid=isGuest(type)?1.32:{cole:1.615,goblin:.81,bird:.68}[type];
   pivot.position.y=mid;puppet.position.y=-mid;pivot.add(puppet);
   const [body,head,leftArm,leftLeg,rightArm,rightLeg]=['body','head','arm-1','leg-1','arm1','leg1'].map(name=>puppet.getObjectByName(name));
   const elbows=[-1,1].map(s=>puppet.getObjectByName('elbow'+s));

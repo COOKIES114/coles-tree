@@ -1,11 +1,11 @@
 import {group,box,rock,tube,branch,bake,TAU} from './shapes.js';
 export const villains=[
-  ['King Splinter','tree','crown',0xe5ad0a,0xf15823],
-  ['Bramblebeard','tree','beard',0x303d6b,0x617999],
-  ['Frostbite','tree','crystals',0x45cdeb,0xdbfaff],
-  ['Sap Dracula','tree','bat',0x372542,0xe84372],
-  ['Honey Heist','tree','bee',0xffb11c,0x292435],
-  ['Toxic Oak','tree','fungus',0xb533ab,0xbdff2b],
+  ['King Caw','bird','crown',0xe5ad0a,0xf15823],
+  ['Featherbeard','bird','beard',0x303d6b,0x617999],
+  ['Frostbite','bird','crystals',0x45cdeb,0xdbfaff],
+  ['Drake Dracula','bird','bat',0x372542,0xe84372],
+  ['Honey Heist','bird','bee',0xffb11c,0x292435],
+  ['Toadstool','bird','fungus',0xb533ab,0xbdff2b],
   ['Baron Booger','goblin','crown',0xffca20,0x2b9edd],
   ['Hex Pepper','goblin','witch',0x382d61,0xf28230],
   ['Captain Pickle','goblin','pirate',0xd12d29,0x4a242d],
@@ -16,10 +16,10 @@ export const villains=[
 ];
 const hats=new Map();
 export function dress(unit,id){
-  const [name,type,style,c,d]=villains[id],tree=type==='tree';
+  const [name,type,style,c,d]=villains[id],bird=type==='bird';
   if(!hats.has(id)){
-    const g=group(),top=group(g,0,tree?1.36:.334,0),y=tree?.05:.028,z=tree?.582:.469;
-    top.scale.setScalar(tree?1.37:1);
+    const g=group(),top=group(g,0,bird?.31:.334,0),y=bird?.05:.028,z=bird?.582:.469;
+    top.scale.setScalar(bird?.88:1);
     if(style==='crown'){
       tube(top,c,0,.126,0,.432,.38,.274,10);
       for(let i=0;i<8;i++)tube(top,c,.345*Math.sin(i*TAU/8),.338,.345*Math.cos(i*TAU/8),0,.167,.337,5);

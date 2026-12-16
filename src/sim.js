@@ -17,7 +17,7 @@ export class Fight{
     this.units=layout.map((p,i)=>({...p,i,hero:p.type==='cole',guest:isGuest(p.id),bank:0,sway:0,vx:0,vz:0,y:0,vy:0,lean:0,tilt:0,spin:0,
       phase:i*1.651,walk:0,wind:0,punch:0,delay:.5+(i*37%10)*.068,stagger:0,dead:false,
       facing:p.type==='cole'?.81:-.82,rad:radius(p.type),side:1,hop:0,swivel:0,
-      hp:p.type==='cole'?Infinity:p.id!=null?6:p.type==='tree'?4:3,size:1,guard:p.type!=='cole'&&this.has(6),immune:0,evaded:false}));
+      hp:p.type==='cole'?Infinity:p.id!=null?6:p.type==='bird'?2:3,size:1,guard:p.type!=='cole'&&this.has(6),immune:0,evaded:false}));
     this.heroes=this.units.filter(u=>u.hero);
     this.cole=this.heroes[0]||{x:-4,z:0};
     this.foes=this.units.filter(u=>!u.hero);
@@ -44,7 +44,7 @@ export class Fight{
     this.eliminations.push(u);
     u.dead=true;u.down=0;u.bounces=0;this.kos++;
     const a=aim(from,u)+(Math.random()-.5)*.321;
-    const power=(u.type==='tree'?5.35:7.42)*boost;
+    const power=(u.type==='bird'?9.35:7.42)*boost;
     u.vx=Math.sin(a)*power;u.vz=Math.cos(a)*power;u.vy=(5.76+Math.random()*2.06)*boost;
     if(this.has(9)&&from.hero){
       from.vx-=u.vx*.78;from.vz-=u.vz*.78;from.stagger=1;this.emit('guard',from);
@@ -68,10 +68,10 @@ export class Fight{
     if(live.length&&this.time>=this.nextEvent){
       this.nextEvent+=2.7;
       if(this.has(2)){
-        const trees=live.filter(u=>u.type==='tree'),goblins=live.filter(u=>u.type!=='tree');
+        const birds=live.filter(u=>u.type==='bird'),goblins=live.filter(u=>u.type!=='bird');
         const queue=[];
-        while(trees.length||goblins.length){
-          if(trees.length)queue.push(trees.pop());
+        while(birds.length||goblins.length){
+          if(birds.length)queue.push(birds.pop());
           if(goblins.length)queue.push(goblins.pop());
         }
         for(let i=0;i<queue.length;i+=2){
@@ -105,7 +105,7 @@ export class Fight{
         }
         continue;
       }
-      const hero=u.hero,tree=u.type==='tree'&&!u.guest;
+      const hero=u.hero,bird=u.type==='bird'&&!u.guest;
       u.immune=Math.max(0,u.immune-dt);
       if(this.has(0)&&live.length&&this.time<1.72){
         u.vx-=u.x*dt*7.5;u.vz-=u.z*dt*7.5;
@@ -135,7 +135,7 @@ export class Fight{
       const steer=control&&Math.hypot(control.x,control.z)>.01;
       const dir=steer&&dist>1.6?Math.atan2(control.x,control.z):aim(u,target);
       u.facing=turn(u.facing,hero&&target===u?.18:dir,dt);
-      let speed=hero?2.75:tree?1.09:1.57;
+      let speed=hero?2.75:bird?2.16:1.57;
       if(!hero&&this.has(7))speed*=2;
       if(u===this.giant)speed*=2.3;
       if(!hero&&this.has(1)&&this.time<.93){
@@ -153,7 +153,7 @@ export class Fight{
         if(u.wind>0){
           speed*=hero?.28:.15;u.wind-=dt;
           if(u.wind<=0){
-            u.wind=0;u.punch=1;u.delay=hero?.733:tree?1.45:1.06;
+            u.wind=0;u.punch=1;u.delay=hero?.733:bird?.855:1.06;
             if(hero){
               // The Chromebook sweeps across a short arc in front of Cole.
               this.emit('swing',u);
@@ -165,15 +165,15 @@ export class Fight{
               u.power=false;
               u.vx+=Math.sin(dir)*1.95;u.vz+=Math.cos(dir)*1.95;
             }else if(dist<1.52&&target.hero){
-              const force=tree?4:2.2;
+              const force=bird?1.7:2.2;
               target.stagger=1;target.vx+=Math.sin(dir)*force;target.vz+=Math.cos(dir)*force;
               target.sway+=Math.sign(Math.sin(dir-target.facing)||1)*2;
               this.emit('block',u);
             }
           }
-        }else if(dist<(hero?1.28:tree?1.42:1.22)&&!u.delay){
-          u.wind=hero?.237:tree?.31:.164;u.side=hero?-1:-u.side;
-          if(!hero&&!tree){u.vx+=Math.sin(dir)*3;u.vz+=Math.cos(dir)*3}
+        }else if(dist<(hero?1.28:bird?1.24:1.22)&&!u.delay){
+          u.wind=hero?.237:bird?.18:.164;u.side=hero?-1:-u.side;
+          if(!hero){u.vx+=Math.sin(dir)*3;u.vz+=Math.cos(dir)*3}
         }
       }
       if(!hero&&dist>1.44)speed*=1+.15*Math.cos(u.phase*1.3);
@@ -185,9 +185,9 @@ export class Fight{
       u.bank=clamp(u.bank+u.sway*dt,-.48,.48);
       u.x+=u.vx*dt;u.z+=u.vz*dt;
       u.walk=Math.min(1,length(u.vx,u.vz)*.57);
-      u.phase+=dt*(tree?5.62:hero?10.96:12.18)*(.36+.64*u.walk);
+      u.phase+=dt*(bird?14.4:hero?10.96:12.18)*(.36+.64*u.walk);
       u.lean+=(u.walk*.15-u.lean)*dt*9;
-      u.hop=Math.abs(Math.sin(u.phase))*u.walk*.134;
+      u.hop=Math.abs(Math.sin(u.phase))*u.walk*(bird?.221:.134);
       if(u.type==='goblin'&&this.has(7))u.hop+=.473;
       if(this.has(5))u.hop+=Math.max(0,Math.sin((this.time%.85)*Math.PI/.61))*.91;
     }

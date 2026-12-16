@@ -1,12 +1,12 @@
 // World coordinates: blue deploys west of the river stripe, red to its east.
 export const X=14,Z=9,limit=48,blueLimit=8;
-export const radius=t=>t==='tree'?.82:t==='cole'||t==='guest'?.65:.53;
+export const radius=t=>t==='bird'?.515:t==='cole'||t==='guest'?.65:.53;
 export function initial(){return []}
 export function sample(){
   return [
     {type:'cole',x:-5.55,z:.5},
-    {type:'tree',x:6.7,z:-3.35},{type:'tree',x:7.85,z:1.1},
-    {type:'tree',x:5.85,z:4.27},
+    {type:'bird',x:6.7,z:-3.35},{type:'bird',x:7.85,z:1.1},
+    {type:'bird',x:5.85,z:4.27},
     {type:'goblin',x:3.7,z:-4.45},{type:'goblin',x:2.34,z:-1.99},
     {type:'goblin',x:4.74,z:-.12},{type:'goblin',x:2.12,z:1.18},
     {type:'goblin',x:3.11,z:3.72}

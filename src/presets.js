@@ -2,7 +2,7 @@
 export const presets=[
   ['Darth Vader','Gravity Well','All fighters are pulled toward the center of the clearing.'],
   ['Hitler','Bad Orders','The forest team bunches up before charging Cole.'],
-  ['Bin Laden','Vanishing Act','Trees and goblins swap positions in a puff of dust.'],
+  ['Bin Laden','Vanishing Act','Birds and goblins swap positions in a puff of dust.'],
   ['Anne Frank','Dear Diary','Cole is pulled back to his starting position once.'],
   ['Jeffrey Epstein','Private Island','A temporary boundary pushes enemies away from Cole.'],
   ['P. Diddy','Bass Drop','Everyone bounces to a shared beat.'],

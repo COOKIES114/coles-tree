@@ -55,7 +55,7 @@ export function modifiers(scene){
     cup.visible=fight.has(12)&&!!fight.giant;
     if(cup.visible){
       const g=fight.giant;
-      cup.position.set(g.x,g.hop+g.size*(g.guest?3.05:g.type==='tree'?3.247:1.816)+.08*Math.sin(time*6),g.z);
+      cup.position.set(g.x,g.hop+g.size*(g.guest?3.05:g.type==='bird'?1.65:1.816)+.08*Math.sin(time*6),g.z);
     }
     shore.visible=fight.has(4)&&fight.island>.01;
     shore.position.set(cole.x,.041,cole.z);shore.scale.setScalar(fight.island);

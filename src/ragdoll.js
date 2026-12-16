@@ -6,9 +6,9 @@ const v=new Vector3(),xAxis=new Vector3(),yAxis=new Vector3(),zAxis=new Vector3(
 const basis=new Matrix4(),inv=new Quaternion(),up=new Vector3(0,1,0);
 export class Ragdoll{
   constructor(u){
-    const guest=u.guest,tree=u.type==='tree',s=u.size;
-    this.shoulder=guest?1.987:tree?1.457:.927;this.hip=guest?1.304:tree?.604:.467;
-    const a=guest?.39:tree?.508:.343,b=guest?.169:tree?.273:.16;
+    const guest=u.guest,bird=u.type==='bird',s=u.size;
+    this.shoulder=guest?1.987:bird?.781:.927;this.hip=guest?1.304:bird?.318:.467;
+    const a=guest?.39:bird?.377:.343,b=guest?.169:bird?.159:.16;
     this.core=[];this.parts=[];this.links=[];this.rotation=new Quaternion().setFromAxisAngle(up,u.facing);
     this.center=new Vector3();this.limbs=[];
     const spin=new Vector3(Math.cos(u.facing)*u.spin,u.swivel*.54,-Math.sin(u.facing)*u.spin);
@@ -22,15 +22,15 @@ export class Ragdoll{
       this.parts.push(p);return p;
     };
     const link=(a,b)=>this.links.push({a,b,len:a.pos.distanceTo(b.pos)});
-    for(const side of [-1,1])this.core.push(add(side*a,this.shoulder,0,tree?.28:.2));
-    for(const side of [-1,1])this.core.push(add(side*b,this.hip,0,tree?.29:.17));
-    this.core.push(add(0,guest?2.462:tree?2.48:1.34,.012,guest?.306:tree?.74:.41));
-    this.core.push(add(0,this.shoulder-.08,.31,tree?.26:.15));
+    for(const side of [-1,1])this.core.push(add(side*a,this.shoulder,0,bird?.28:.2));
+    for(const side of [-1,1])this.core.push(add(side*b,this.hip,0,bird?.178:.17));
+    this.core.push(add(0,guest?2.462:bird?1.026:1.34,.012,guest?.306:bird?.416:.41));
+    this.core.push(add(0,this.shoulder-.08,.31,bird?.26:.15));
     for(let i=0;i<this.core.length;i++)for(let j=0;j<i;j++)link(this.core[i],this.core[j]);
     for(let i=0;i<4;i++){
       const side=i%2?1:-1,arm=i<2;
-      const p=arm?add(side*(a+(guest?.04:tree?.21:.115)),this.shoulder-(guest?.866:tree?.89:.55),tree?.26:.12,tree?.21:.15,false):
-        add(side*(b+.052),guest?.108:tree?.138:.106,.08,tree?.17:.115,false);
+      const p=arm?add(side*(a+(guest?.04:bird?.065:.115)),this.shoulder-(guest?.866:bird?.43:.55),bird?.03:.12,bird?.21:.15,false):
+        add(side*(b+.052),guest?.108:bird?.055:.106,.08,bird?.056:.115,false);
       link(p,this.core[i]);this.limbs.push(p);
     }
     this.frame();
@@ -93,7 +93,7 @@ export class Ragdoll{
     inv.copy(this.rotation).invert();
     for(let i=0;i<4;i++){
       const joint=i<2?model.arms[i]:model.legs[i-2],side=i%2?1:-1;
-      const rest=u.guest?new Vector3(0,-1,0):new Vector3(side*(i<2?(u.type==='tree'?.21:.115):.052),i<2?(u.type==='tree'?-.89:-.55):-.44,i<2&&u.type==='tree'?.26:.1).normalize();
+      const rest=u.guest?new Vector3(0,-1,0):new Vector3(side*(i<2?(u.type==='bird'?.21:.115):.052),i<2?(u.type==='bird'?-.43:-.55):-.44,i<2&&u.type==='bird'?.03:.1).normalize();
       v.subVectors(this.limbs[i].pos,this.core[i].pos).normalize().applyQuaternion(inv);
       joint.quaternion.setFromUnitVectors(rest,v);
     }
