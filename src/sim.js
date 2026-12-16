@@ -1,29 +1,35 @@
-// Fixed-step simulation. Only enemies have a defeated state.
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),length=Math.hypot;
+// Fixed-step simulation. Only the red team has a defeated state.
 import {X,Z,radius} from './field.js';
-export {initial,place,limit,arrange} from './field.js';
+import {Ragdoll} from './ragdoll.js';
+import {isGuest} from './profiles.js';
+export {initial,place,arrange,limit} from './field.js';
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),length=Math.hypot;
 function aim(a,b){return Math.atan2(b.x-a.x,b.z-a.z)}
 function turn(a,b,dt){
   const d=b-a;return a+Math.atan2(Math.sin(d),Math.cos(d))*Math.min(dt*14,1);
 }
 export class Fight{
   constructor(layout,emit=()=>{},rule=-1){
-    this.rule=rule;this.nextEvent=.59;this.slamTime=0;
+    this.rule=rule;this.nextEvent=.59;this.control=null;
+    this.rules=new Set(layout.map(u=>u.id).filter(Number.isInteger));
+    if(rule>=0)this.rules.add(rule);
     this.emit=emit;this.time=0;this.kos=0;this.combo=0;this.last=-5;this.best=0;this.cool=0;
-    this.units=layout.map((p,i)=>({...p,i,vx:0,vz:0,y:0,vy:0,lean:0,tilt:0,spin:0,
+    this.units=layout.map((p,i)=>({...p,i,hero:p.type==='cole',guest:isGuest(p.id),bank:0,sway:0,vx:0,vz:0,y:0,vy:0,lean:0,tilt:0,spin:0,
       phase:i*1.651,walk:0,wind:0,punch:0,delay:.5+(i*37%10)*.068,stagger:0,dead:false,
-      facing:i?-.686:.78,rad:radius(p.type),side:1,hop:0,swivel:0,
-      size:1,guard:!!i&&rule===6,immune:0,evaded:false}));
-    this.cole=this.units[0];
-    this.foes=this.units.slice(1);
+      facing:p.type==='cole'?.81:-.82,rad:radius(p.type),side:1,hop:0,swivel:0,
+      size:1,guard:p.type!=='cole'&&this.has(6),immune:0,evaded:false}));
+    this.heroes=this.units.filter(u=>u.hero);
+    this.cole=this.heroes[0]||{x:-4,z:0};
+    this.foes=this.units.filter(u=>!u.hero);
     this.origin={x:this.cole.x,z:this.cole.z};
-    this.table={x:clamp(this.cole.x+1.2,-5,5),z:clamp(this.cole.z-1.6,-3,2.4)};
+    this.table={x:clamp(this.cole.x+1.2,-X,X),z:clamp(this.cole.z-1.6,-Z,Z)};
     this.decoys=[{x:-.85,z:-2.45},{x:1.14,z:.38},{x:-1.55,z:1.96}];
     this.island=0;this.giant=null;
   }
+  has(id){return this.rules.has(id)}
   get remaining(){return this.foes.length-this.kos}
   hit(u,from,boost=1){
-    if(u===this.cole||u.dead||u.immune>0)return;
+    if(u.hero||u.dead||u.immune>0)return;
     if(u.guard){
       u.guard=false;u.immune=.25;u.stagger=1;
       const a=aim(from,u);u.vx=Math.sin(a)*6;u.vz=Math.cos(a)*6;
@@ -33,26 +39,28 @@ export class Fight{
     const a=aim(from,u)+(Math.random()-.5)*.321;
     const power=(u.type==='tree'?5.35:7.42)*boost;
     u.vx=Math.sin(a)*power;u.vz=Math.cos(a)*power;u.vy=(5.76+Math.random()*2.06)*boost;
-    if(this.rule===9&&from===this.cole){
+    if(this.has(9)&&from.hero){
       from.vx-=u.vx*.78;from.vz-=u.vz*.78;from.stagger=1;this.emit('guard',from);
     }
     u.spin=(Math.random()>.5?1:-1)*(6+Math.random()*5);u.swivel=4+Math.random()*7;
+    u.doll=new Ragdoll(u);
     this.combo=this.time-this.last<1.42?this.combo+1:1;
     this.best=Math.max(this.combo,this.best);this.last=this.time;
     this.emit('hit',u);
     if(!this.remaining)this.finish=this.time;
   }
-  slam(){
-    if(this.cool>0||!this.remaining||this.slamTime>0)return false;
-    this.cool=4.8;this.slamTime=.61;this.cole.wind=0;this.cole.punch=0;
-    this.emit('rise',this.cole);return true;
+  swing(){
+    if(this.cool>0||!this.remaining||!this.heroes.length)return false;
+    this.cool=1.1;
+    this.cole.wind=.17;this.cole.punch=0;this.cole.power=true;
+    return true;
   }
   step(dt){
     this.time+=dt;this.cool=Math.max(0,this.cool-dt);
     const c=this.cole,live=this.foes.filter(e=>!e.dead);
     if(live.length&&this.time>=this.nextEvent){
       this.nextEvent+=2.7;
-      if(this.rule===2){
+      if(this.has(2)){
         const trees=live.filter(u=>u.type==='tree'),goblins=live.filter(u=>u.type==='goblin');
         const queue=[];
         while(trees.length||goblins.length){
@@ -66,112 +74,115 @@ export class Fight{
           this.emit('poof',a);
         }
       }
-      if(this.rule===3&&this.time<1){
+      if(this.has(3)&&this.time<1){
         this.emit('poof',c);Object.assign(c,this.origin,{vx:0,vz:0,wind:0});this.emit('poof',c);
       }
     }
-    if(this.rule===4){
+    if(this.has(4)){
       this.island=Math.max(0,Math.sin(Math.PI*Math.min(1,this.time/1.54)))*2.59;
       if(this.island>0)for(const u of live){
         const r=length(u.x-c.x,u.z-c.z),a=aim(c,u),force=Math.max(0,this.island+u.rad-r)*dt*45;
         u.vx+=Math.sin(a)*force;u.vz+=Math.cos(a)*force;
       }
     }
-    if(this.rule===5&&live.length&&Math.floor((this.time-dt)/.85)<Math.floor(this.time/.85))this.emit('beat',c);
-    if(this.rule===12&&live.length===1&&!this.giant){
+    if(this.has(5)&&live.length&&Math.floor((this.time-dt)/.85)<Math.floor(this.time/.85))this.emit('beat',c);
+    if(this.has(12)&&live.length===1&&!this.giant){
       this.giant=live[0];this.giant.size=1.52;this.emit('poof',this.giant);
     }
     for(const u of this.units){
       if(u.dead){
-        u.down+=dt;u.vy-=15.8*dt;u.y+=u.vy*dt;
-        u.x+=u.vx*dt;u.z+=u.vz*dt;
-        u.facing+=u.swivel*dt;u.tilt+=u.spin*dt;
-        if(this.rule===9){
-          if(Math.abs(u.x)>X&&u.x*u.vx>0)u.vx*=-1;
-          if(Math.abs(u.z)>Z&&u.z*u.vz>0)u.vz*=-1;
-        }
-        if(u.y<-.22){
-          u.y=-.22;
-          if(u.vy< -1.68){u.bounces++;this.emit('bounce',u)}
-          u.vy=Math.abs(u.vy)*.366;u.vx*=.682;u.vz*=.682;u.spin*=.51;u.swivel*=.49;
-        }
-        if(u.down<(this.rule===9?1.45:.5)&&u.y<1.38)for(const e of live){
+        u.down+=dt;
+        if(u.doll.advance(u,dt,this.has(9))){u.bounces++;this.emit('bounce',u)}
+        if(u.down<(this.has(9)?1.45:.5)&&u.y<1.38)for(const e of live){
           if(!e.dead&&length(e.x-u.x,e.z-u.z)<e.rad+u.rad-.16)this.hit(e,u,.88);
         }
         continue;
       }
-      const hero=u===c,tree=u.type==='tree';
+      const hero=u.hero,tree=u.type==='tree'&&!u.guest;
       u.immune=Math.max(0,u.immune-dt);
-      if(this.rule===0&&live.length&&this.time<1.72){
+      if(this.has(0)&&live.length&&this.time<1.72){
         u.vx-=u.x*dt*7.5;u.vz-=u.z*dt*7.5;
       }
       let target=c,dist=Infinity;
       if(hero){
+        target=u;
         for(const e of live){
           if(e.dead)continue;
           const r=length(u.x-e.x,u.z-e.z)-e.rad;
           if(r<dist){target=e;dist=r}
         }
       }else {
-        if(this.rule===10&&this.time<1.86)target=this.decoys[(u.i-1)%3];
+        for(const ally of this.heroes){
+          const d=length(ally.x-u.x,ally.z-u.z);
+          if(d<dist){target=ally;dist=d}
+        }
+        if(this.has(10)&&this.time<1.86)target=this.decoys[u.i%3];
         dist=length(u.x-target.x,u.z-target.z)-u.rad;
       }
-      const distracted=hero&&this.rule===8&&this.time<1.03&&live.length;
+      const distracted=u===c&&this.has(8)&&this.time<1.03&&live.length;
       if(distracted){target=this.table;dist=length(u.x-target.x,u.z-target.z)}
       u.delay=Math.max(0,u.delay-dt);
       u.punch=Math.max(0,u.punch-dt*3.55);
       u.stagger=Math.max(0,u.stagger-dt*4.25);
-      const dir=aim(u,target);
-      u.facing=turn(u.facing,hero&&target===c?.18:dir,dt);
-      let speed=hero?3.64:tree?1.29:2.17;
-      if(!hero&&this.rule===7)speed*=2;
+      const control=u===c&&this.control;
+      const steer=control&&Math.hypot(control.x,control.z)>.01;
+      const dir=steer&&dist>1.6?Math.atan2(control.x,control.z):aim(u,target);
+      u.facing=turn(u.facing,hero&&target===u?.18:dir,dt);
+      let speed=hero?3.67:tree?1.28:2.25;
+      if(!hero&&this.has(7))speed*=2;
       if(u===this.giant)speed*=2.3;
-      if(!hero&&this.rule===1&&this.time<.93){
+      if(!hero&&this.has(1)&&this.time<.93){
         const center=live.reduce((v,e)=>[v[0]+e.x/live.length,v[1]+e.z/live.length],[0,0]);
         u.vx+=(center[0]-u.x)*dt*11;
         u.vz+=(center[1]-u.z)*dt*11;
       }
-      if(!hero&&this.rule===11&&!u.evaded&&dist<1.63){
+      if(!hero&&this.has(11)&&!u.evaded&&dist<1.63){
         u.evaded=true;const k=u.z>0?-1:1;
         u.vx+=Math.cos(dir)*k*16;u.vz-=Math.sin(dir)*k*16;this.emit('poof',u);
       }
       if(dist<.652||target===u)speed=0;
-      if(hero&&this.slamTime>0){
-        this.slamTime-=dt;speed=.36;
-        u.y=Math.max(0,Math.sin(Math.PI*this.slamTime/.61)*2.11);
-        if(this.slamTime<=0){
-          u.y=0;u.delay=.35;u.punch=1;this.emit('slam',u);
-          for(const e of live)if(length(e.x-u.x,e.z-u.z)<5.62)this.hit(e,c,1.27);
-        }
-      }else if(target!==u&&!distracted){
+      if(control)speed=steer?5:0;
+      if(target!==u&&(!distracted||u.power)){
         if(u.wind>0){
-          speed*=.1;u.wind-=dt;
+          speed*=hero?.28:.15;u.wind-=dt;
           if(u.wind<=0){
-            u.wind=0;u.punch=1;u.delay=hero?.536:tree?1.45:1.06;
+            u.wind=0;u.punch=1;u.delay=hero?.51:tree?1.45:1.06;
             if(hero){
+              // The Chromebook sweeps across a short arc in front of Cole.
               this.emit('swing',u);
-              for(const e of live)if(length(e.x-c.x,e.z-c.z)<e.rad+1.12)this.hit(e,c);
+              for(const e of live){
+                const dx=e.x-u.x,dz=e.z-u.z,d=length(dx,dz);
+                const dot=(Math.sin(dir)*dx+Math.cos(dir)*dz)/(d||1);
+                if(d<e.rad+(u.power?2.06:1.59)&&dot>(u.power?-.65:-.14))this.hit(e,u,u.power?1.44:1);
+              }
+              u.power=false;
               u.vx+=Math.sin(dir)*1.95;u.vz+=Math.cos(dir)*1.95;
-            }else if(dist<1.25&&target===c){
-              c.stagger=1;c.vx+=Math.sin(dir)*.722;c.vz+=Math.cos(dir)*.722;
+            }else if(dist<1.52&&target.hero){
+              const force=tree?4:2.2;
+              target.stagger=1;target.vx+=Math.sin(dir)*force;target.vz+=Math.cos(dir)*force;
+              target.sway+=Math.sign(Math.sin(dir-target.facing)||1)*2;
               this.emit('block',u);
             }
           }
-        }else if(dist<.975&&!u.delay){
-          u.wind=hero?.232:tree?.287:.172;u.side*=-1;
+        }else if(dist<(hero?1.28:tree?1.42:1.22)&&!u.delay){
+          u.wind=hero?.237:tree?.31:.164;u.side=hero?-1:-u.side;
+          if(!hero&&!tree){u.vx+=Math.sin(dir)*3;u.vz+=Math.cos(dir)*3}
         }
       }
       if(!hero&&dist>1.44)speed*=1+.15*Math.cos(u.phase*1.3);
-      const angle=dir+(hero?0:this.rule===8?Math.cos(this.time*5+u.i*Math.PI)*1.27:Math.sin(u.phase*.57)*.144);
-      u.vx+=(speed*Math.sin(angle)-u.vx)*dt*8.41;
-      u.vz+=(speed*Math.cos(angle)-u.vz)*dt*8.41;
+      const angle=dir+(hero?0:this.has(8)?Math.cos(this.time*5+u.i*Math.PI)*1.27:Math.sin(u.phase*.57)*.144);
+      const ax=((control?control.x:Math.sin(angle))*speed-u.vx)*8.41;
+      const az=((control?control.z:Math.cos(angle))*speed-u.vz)*8.41;
+      u.vx+=ax*dt;u.vz+=az*dt;
+      u.sway+=(.61*(ax*Math.cos(u.facing)-az*Math.sin(u.facing))-u.bank*65-u.sway*7)*dt;
+      u.bank=clamp(u.bank+u.sway*dt,-.48,.48);
       u.x+=u.vx*dt;u.z+=u.vz*dt;
       u.walk=Math.min(1,length(u.vx,u.vz)*.57);
       u.phase+=dt*(tree?5.62:hero?10.96:12.18)*(.36+.64*u.walk);
       u.lean+=(u.walk*.15-u.lean)*dt*9;
       u.hop=Math.abs(Math.sin(u.phase))*u.walk*.134;
-      if(!hero&&!tree&&this.rule===7)u.hop+=.473;
-      if(this.rule===5)u.hop+=Math.max(0,Math.sin((this.time%.85)*Math.PI/.61))*.91;
+      if(!hero&&!tree&&this.has(7))u.hop+=.473;
+      if(this.has(5))u.hop+=Math.max(0,Math.sin((this.time%.85)*Math.PI/.61))*.91;
     }
     for(let i=0;i<this.units.length;i++){
       const a=this.units[i];if(a.dead)continue;
@@ -180,7 +191,7 @@ export class Fight{
         const len=length(b.x-a.x,b.z-a.z),gap=a.rad+b.rad-len;
         if(gap<=0)continue;
         const angle=aim(a,b),dx=Math.sin(angle)*gap*.53,dz=Math.cos(angle)*gap*.53;
-        const k=i===0?.06:.5;
+        const k=a.hero===b.hero?.5:a.hero?.11:.89;
         a.x-=dx*k;a.z-=dz*k;b.x+=dx*(1-k);b.z+=dz*(1-k);
       }
       a.x=clamp(a.x,-X,X);a.z=clamp(a.z,-Z,Z);

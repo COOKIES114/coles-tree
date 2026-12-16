@@ -47,31 +47,31 @@ export function modifiers(scene){
   const links=new T.Line(lines,new T.LineBasicMaterial({color:0xf1e695}));
   links.frustumCulled=false;props.add(links);
   return (fight,mode,models)=>{
-    const {time,rule,foes,cole}=fight;
-    props.visible=mode==='battle'&&rule>=0&&fight.remaining>0;
+    const {time,foes,cole}=fight;
+    props.visible=mode==='battle'&&fight.rules.size>0&&fight.remaining>0;
     if(!props.visible)return;
-    desk.visible=rule===8&&time<1.03;
+    desk.visible=fight.has(8)&&time<1.03;
     desk.position.set(fight.table.x,0,fight.table.z);
-    cup.visible=rule===12&&!!fight.giant;
+    cup.visible=fight.has(12)&&!!fight.giant;
     if(cup.visible){
       const g=fight.giant;
       cup.position.set(g.x,g.hop+g.size*(g.type==='tree'?3.247:1.816)+.08*Math.sin(time*6),g.z);
     }
-    shore.visible=rule===4&&fight.island>.01;
+    shore.visible=fight.has(4)&&fight.island>.01;
     shore.position.set(cole.x,.041,cole.z);shore.scale.setScalar(fight.island);
     ghosts.forEach((g,i)=>{
-      g.visible=rule===10&&time<1.86;
+      g.visible=fight.has(10)&&time<1.86;
       const p=fight.decoys[i];
       g.position.set(p.x,.033*Math.cos(time*5+i),p.z);g.scale.setScalar(clamp((1.86-time)*4,0,1));
     });
-    links.visible=rule===6;
+    links.visible=fight.has(6);
     if(links.visible){
       let i=0;
       for(const u of foes)if(!u.dead&&u.guard)pos.setXYZ(i++,u.x,1+u.hop,u.z);
       lines.setDrawRange(0,i);pos.needsUpdate=true;
     }
     let count=0;
-    if(rule===7)for(const u of foes){
+    if(fight.has(7))for(const u of foes){
       if(u.type!=='goblin'||u.dead)continue;
       if(!rides[count]){rides[count]=pony.clone();props.add(rides[count])}
       const mount=rides[count++];

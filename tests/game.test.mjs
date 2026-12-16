@@ -4,13 +4,13 @@ import {Fight,initial,place,limit,arrange} from '../src/sim.js';
 import {presets} from '../src/presets.js';
 import {actor} from '../src/cast.js';
 import {villains,dress} from '../src/roster.js';
-function simulate(setup,rule,slam){
+function simulate(setup,rule,swing){
   const fight=new Fight(setup,()=>{},rule);
-  if(slam){assert.ok(fight.slam());assert.ok(!fight.slam())}
+  if(swing){assert.ok(fight.swing());assert.ok(!fight.swing())}
   fight.hit(fight.cole,fight.foes[0]);
   while(fight.remaining&&fight.time<35)fight.step(1/90);
   assert.equal(fight.remaining,0,'battle must finish');
-  assert.equal(fight.kos,setup.length-1);
+  assert.equal(fight.kos,setup.filter(u=>u.type!=="cole").length);
   assert.equal(fight.cole.dead,false);
   for(const unit of fight.units)for(const key of ['x','z','y','vx','vz','tilt'])assert.ok(Number.isFinite(unit[key]),key);
 }

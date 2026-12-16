@@ -2,20 +2,20 @@
 
 **[Play in the browser](https://cookies114.github.io/coles-tree/)**
 
-Cole has a sleeveless brown hoodie, jeans, socks, brown clogs and infinite health. Set him loose in a forest clearing and see how quickly he can clear a crowd of angry Trees and Goblins.
+Cole has a sleeveless brown hoodie, jeans, socks, brown clogs, an open school Chromebook and infinite health. Set him loose in a forest clearing and see how quickly he can clear a crowd of angry Trees and Goblins.
 
 ## Play
 
 - Use the counters to set up 1–48 opponents. Drag the fighters around or roll the die to rearrange them.
 - Choose **Presets** for 13 optional battle rules. Hover over an option to read its effect. The names are menu labels for fictional challenges. Only Cole, Trees and Goblins appear on the battlefield.
 - Toggle **Costumes** in that menu to dress up the forest team independently of the selected rule.
-- Hit **Battle** and Cole handles the fighting. Time **Slam** to launch nearby enemies into the air. Characters can knock each other over as they fly.
+- Hit **Battle** and Cole handles the fighting. Time **Swing** to hit nearby enemies with the open Chromebook. Characters can knock each other over as they fly.
 - Drag the ground to orbit and use the scroll wheel or pinch to zoom. The **?** button opens the guide.
 
 | Key | Action |
 | --- | --- |
 | Space | Start, pause, resume or replay |
-| E | Super slam |
+| E | Wide Chromebook swing |
 | S | Cycle through normal, quarter, half and double speed |
 | R | Return to setup |
 | V | View the entire clearing |

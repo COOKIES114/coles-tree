@@ -23,12 +23,9 @@ export function effects(scene,overlay,project){
     overlay.append(el);words.push({el,x:p.x,z:p.z,y:p.type==='tree'?2.25:1.8,age:0});
   }
   function event(name,u,fight){
-    if(name==='slam'){
-      wave(u,0xfffbee,6.26,.47);wave(u,0xffcc11,5.32,.54);
-      burst(u,[0xffc421,0xfff3cc,0xff6822],44,6.8,.21);word(u,'Slam');
-    }else if(name==='hit'){
+    if(name==='hit'){
       burst(u,u.type==='tree'?[0x86b717,0x975225,0xffdf36,0xffae0d]:[0xfcd732,0xffffff,0xff842c,0xc451e8],15,4.14);
-      wave(u,0xfff3aa);
+      if(fight.combo>1)burst(u,[0xffefbb,0xb8efff],4,2.4);
       if(words.length<2&&fight.combo>1)word(u,fight.combo+'× KO');
       else if(fight.combo>2)words[words.length-1].el.textContent=fight.combo+'× KO';
     }else if(name==='guard'||name==='block'){

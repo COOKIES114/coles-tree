@@ -1,3 +1,4 @@
+import {chromebook} from './chromebook.js';
 import * as T from 'three';
 import {shape,group,box,ico,rock,tube,branch,bake,patch,TAU} from './shapes.js';
 const ink=0x2b1b29, white=0xfff7dc,skin=0xffb680, gold=0xffc72a,grass=0x79aa54;
@@ -81,14 +82,21 @@ function cole(body,head,arm,leg){
   }
   ico(h,0xe69762,0,-.052,.219,.036,.057,.047);
   box(h,0x663e2b,.004,-.139,.206,.107,.014,.014,.16).rotation.z=.071;
-  ico(h,0xd4901e,0,.16,-.037,.237,.161,.252,1);
-  ico(h,0xf1b82f,-.02,.223,.075,.23,.121,.206,1).rotation.z=.17;
-  for(let k=0;k<6;k++){
-    const x=-.182+.066*k,y=.202+.048*Math.sin(.62*k);
-    branch(h,k%2?0xffcc43:0xf6bb2b,[x,y,.086],[x+.068,y+.114,.022],.095,.004,5);
+  // Rounded golden curls in staggered layers, clear of the eyebrows.
+  ico(h,0xd3901e,0,.165,-.033,.243,.189,.24,1);
+  for(let row=0;row<3;row++){
+    const n=[13,10,6][row];
+    for(let k=0;k<n;k++){
+      const a=TAU*(k+.39*row)/n,front=Math.cos(a),r=[.209,.17,.091][row];
+      const size=.081+.016*Math.cos(k*2.6+row);
+      const x=r*Math.sin(a),y=.122+.091*row+.054*front+.013*Math.sin(k*5),z=r*front-.012;
+      rock(h,[0xffc237,0xf5ac1b,0xffd55c,0xe89718,0xffbf23][(k*3+row)%5],x,y,z,
+        size*1.12,size*1.13,size*1.17,0).rotation.z=a;
+      if(front>.1)ico(h,0xffda65,x-.016,y+size*.52,z+.06,size*.61,size*.48,size*.54);
+    }
   }
-  patch(h,0xffc837,[[-.218,.107],[-.146,.242],[.184,.284],[.121,.182],[-.022,.134],[.016,.182]],.154,.086,.008);
-  patch(h,0xf3b52d,[[.096,.184],[.211,.245],[.192,.075]],.124,.073,.006);
+  rock(h,0xffcc42,0,.369,.01,.111,.089,.117);
+
 }
 function goblin(body,head,arm,leg){
   box(body,0x5d4561,0,.752,0,.62,.583,.457,.219);
@@ -190,5 +198,6 @@ export function actor(type){
   const [body,head,leftArm,leftLeg,rightArm,rightLeg]=['body','head','arm-1','leg-1','arm1','leg1'].map(name=>puppet.getObjectByName(name));
   const elbows=[-1,1].map(s=>puppet.getObjectByName('elbow'+s));
   const knees=[-1,1].map(s=>puppet.getObjectByName('knee'+s));
-  return {root,pivot,body,head,mid,elbows,knees,arms:[leftArm,rightArm],legs:[leftLeg,rightLeg]};
+  const laptop=type==='cole'?chromebook(elbows[0]):null;
+  return {root,pivot,body,head,mid,elbows,knees,laptop,arms:[leftArm,rightArm],legs:[leftLeg,rightLeg]};
 }
