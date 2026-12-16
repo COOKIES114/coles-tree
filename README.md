@@ -1,4 +1,4 @@
-# Cole's Tree
+# Cole Simulator
 
 **[Play in the browser](https://cookies114.github.io/coles-tree/)**
 
@@ -6,7 +6,7 @@ Cole has a sleeveless brown hoodie, jeans, socks, brown clogs and infinite healt
 
 ## Play
 
-- Use the counters to set up 1–16 opponents. Drag the fighters around or roll the die to rearrange them.
+- Use the counters to set up 1–48 opponents. Drag the fighters around or roll the die to rearrange them.
 - Choose **Presets** for 13 optional battle rules. Hover over an option to read its effect. The names are menu labels for fictional challenges. Only Cole, Trees and Goblins appear on the battlefield.
 - Toggle **Costumes** in that menu to dress up the forest team independently of the selected rule.
 - Hit **Battle** and Cole handles the fighting. Time **Slam** to launch nearby enemies into the air. Characters can knock each other over as they fly.
@@ -18,6 +18,7 @@ Cole has a sleeveless brown hoodie, jeans, socks, brown clogs and infinite healt
 | E | Super slam |
 | S | Cycle through normal, quarter, half and double speed |
 | R | Return to setup |
+| V | View the entire clearing |
 | C | Center the camera |
 | M | Toggle audio |
 | F | Toggle fullscreen |

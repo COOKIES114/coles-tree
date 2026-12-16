@@ -15,9 +15,9 @@ if(!gl){
 }
 const renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true});
 renderer.localClippingEnabled=true;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
-const scene=new T.Scene(),camera=new T.PerspectiveCamera(35,1,.12,100),ambience=clearing(scene);
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(35,1,.12,220),ambience=clearing(scene);
 const layout=initial(),people=group(scene),rings=group(scene),models=[],pointer=new T.Vector2(),ray=new T.Raycaster();
-let fight,mode='edit',paused=false,speed=1,t=0,yaw=0,pitch=.179,zoom=1,shake=0,drag=null,enabled=true,ac,chosen=-1;
+let fight,mode='edit',paused=false,speed=1,t=0,yaw=0,pitch=.405,zoom=1,shake=0,drag=null,enabled=true,ac,chosen=-1;
 let costumes=false;
 const particles=effects(scene,$('fx'),project),visuals=modifiers(scene);
 const outfits={tree:[],goblin:[]};
@@ -35,10 +35,11 @@ addEventListener('pointerdown',enableContext,{passive:true});
 addEventListener('keydown',enableContext,{once:true});
 function view(){
   const portrait=camera.aspect<.85;
-  const mobileAngle=portrait?-.465:0;
+  const mobileAngle=portrait?-.18:0;
   const a=yaw+mobileAngle;
   const tilt=portrait?Math.min(1.34,pitch+.177):pitch;
-  const dist=14.2/zoom;
+  const dist=23.75/zoom;
+  scene.fog.near=dist+7;scene.fog.far=dist+54;
   camera.position.set(Math.sin(a)*dist*Math.cos(tilt),1.36+Math.sin(tilt)*dist,Math.cos(a)*dist*Math.cos(tilt));
   camera.lookAt(0,1.36,0);scene.userData.cut.normal.set(-Math.sin(a),0,-Math.cos(a));camera.position.x+=(Math.random()-.5)*shake;
   camera.position.y+=(Math.random()-.5)*shake;camera.updateMatrixWorld();
@@ -123,7 +124,7 @@ function pose(u){
   a.root.rotation.y=u.facing-(hero&&!active&&camera.aspect<.85?.32:0);
   if(won&&hero){
     a.root.position.y=.12*Math.abs(Math.sin(5*t));
-    a.root.rotation.y=yaw+(camera.aspect<.85?-.465:0)+Math.sin(3*t)*.24;
+    a.root.rotation.y=yaw+(camera.aspect<.85?-.18:0)+Math.sin(3*t)*.24;
   }
   a.ring.position.set(u.x,.033,u.z);
   const scale=u.dead?clamp((1.699-u.down)*2.1,0,1):1;
@@ -165,7 +166,7 @@ function loop(now){
     if(fight.time-fight.finish>1.66)victory();
   }
   if(mode==='won'){
-    const u=fight.cole,angle=yaw+(camera.aspect<.85?-.465:0);
+    const u=fight.cole,angle=yaw+(camera.aspect<.85?-.18:0);
     u.x+=(Math.sin(angle)*1.19-u.x)*Math.min(1,dt*6.7);
     u.z+=(Math.cos(angle)*1.19-u.z)*Math.min(1,dt*6.7);
   }
@@ -175,11 +176,11 @@ function loop(now){
 function button(id,fn){$(id).onclick=()=>{sound(386,611,.081,.041);fn()}}
 for(const type of ['tree','goblin']){
   const [minus,plus]=$(type).querySelectorAll('button');
-  plus.onclick=()=>{place(layout,type);reset();sound(423,689)};
+  plus.onclick=()=>{place(layout,type);overview();reset();sound(423,689)};
   minus.onclick=()=>{layout.splice(layout.findLastIndex(u=>u.type===type),1);reset();sound(474,215)};
 }
 button('fight',start);button('again',start);button('edit',reset);button('stop',reset);
-button('shuffle',()=>{arrange(layout);reset()});button('slam',()=>fight.slam());
+button('shuffle',()=>{arrange(layout);overview();reset()});button('slam',()=>fight.slam());
 button('speed',()=>{speed=speed===1?.25:speed===.25?.5:speed===.5?2:1;$('speed').textContent=speed+'×'});
 button('pause',()=>{
   paused=!paused;$('pause').querySelector('use').setAttribute('href',paused?'#play':'#pauseIcon');
@@ -188,7 +189,7 @@ button('pause',()=>{
 button('audio',()=>{enabled=!enabled;$('audio').setAttribute('aria-pressed',enabled);$('audio').querySelector('use').setAttribute('href',enabled?'#sound':'#mute')});
 $('full').hidden=!document.fullscreenEnabled;
 button('full',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}});
-button('home',()=>{yaw=0;pitch=.179;zoom=1;$('home').hidden=true});
+button('home',()=>{yaw=0;pitch=.405;zoom=1;$('home').hidden=true});
 button('close',()=>$('dialog').close());
 function panel(choose){
   $('heading').textContent=choose?'Battle presets':'How to play';$('instructions').hidden=choose;$('choices').hidden=!choose;
@@ -219,8 +220,10 @@ button('presets',()=>{
   $('choices').append(clothes);
   panel(true);
 });
+function overview(){yaw=0;pitch=1.16;zoom=.59;$('home').hidden=false}
 addEventListener('keydown',e=>{
   if($('dialog').open||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.code==='KeyV'){overview();return}
   const id={Space:mode==='edit'?'fight':mode==='won'?'again':'pause',KeyR:'stop',KeyE:mode==='battle'?'slam':null,KeyS:mode==='battle'?'speed':null,KeyC:'home',KeyF:'full',KeyM:'audio',Escape:'stop'}[e.code];
   if(id){e.preventDefault();$(id).click()}
 });
@@ -255,7 +258,7 @@ canvas.onpointermove=e=>{
     touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(touches.size>1){
       const d=separation();
-      zoom=clamp(zoom*d/pinch,.72,1.98);pinch=d;
+      zoom=clamp(zoom*d/pinch,.49,3.7);pinch=d;
       $('home').hidden=false;return;
     }
   }
@@ -263,12 +266,12 @@ canvas.onpointermove=e=>{
   const u=fight.units[drag.index];
   if(u){
     const v=point(e);if(!v)return;
-    layout[u.i].x=u.x=clamp(v.x+drag.dx,-5.2,5.2);layout[u.i].z=u.z=clamp(v.z+drag.dz,-3.44,2.74);
+    layout[u.i].x=u.x=clamp(v.x+drag.dx,-14,14);layout[u.i].z=u.z=clamp(v.z+drag.dz,-9,9);
   }else{
     yaw-=(e.clientX-drag.x)*.008;pitch=clamp(pitch+(e.clientY-drag.y)*.005,.106,1.34);
     $('home').hidden=false;drag.x=e.clientX;drag.y=e.clientY;
   }
 };
 canvas.onlostpointercapture=e=>{touches.delete(e.pointerId);drag=null;canvas.style.cursor='grab'};
-canvas.onwheel=e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.72,1.98);$('home').hidden=false};
+canvas.onwheel=e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.49,3.7);$('home').hidden=false};
 reset();$('loading').hidden=true;requestAnimationFrame(loop);

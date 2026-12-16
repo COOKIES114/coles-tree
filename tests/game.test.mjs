@@ -55,5 +55,5 @@ test('position rewind, linked guards, giant and three decoys',()=>{
   single.step(1/90);
   assert.ok(single.giant.size>1);
   const clones=new Fight(initial(),undefined,10);
-  assert.equal(clones.decoys.length,3);assert.equal(clones.remaining,5);
+  assert.equal(clones.decoys.length,3);assert.equal(clones.remaining,initial().length-1);
 });

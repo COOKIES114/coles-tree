@@ -1,30 +1,7 @@
 // Fixed-step simulation. Only enemies have a defeated state.
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),length=Math.hypot;
-export const limit=16;
-export function initial(){
-  return [
-    {type:'cole',x:-3.86,z:.61},
-    {type:'tree',x:1.52,z:-2.28},{type:'tree',x:4.59,z:-1.82},
-    {type:'goblin',x:.38,z:1.04},{type:'goblin',x:2.72,z:.08},{type:'goblin',x:4.56,z:1.83}
-  ];
-}
-export const radius=t=>t==='tree'?.82:t==='cole'?.59:.53;
-export function place(layout,type,id){
-  if(layout.length>limit)return null;
-  let best,score=-Infinity;
-  for(let i=0;i<180;i++){
-    const x=Math.random()*9.82-4.91,z=Math.random()*5.7-3.3;
-    const distance=Math.min(...layout.map(u=>length(u.x-x,u.z-z)-radius(type)-radius(u.type)));
-    const value=Math.min(1.23,distance)+Math.min(0,x)*.18;
-    if(value>score){best={type,x,z,id};score=value}
-  }
-  layout.push(best);return best;
-}
-export function arrange(layout){
-  const copy=layout.slice(1).sort(()=>Math.random()-.5);
-  layout.splice(0,layout.length,{type:'cole',x:-3.85,z:(Math.random()-.5)*3.6});
-  copy.forEach(e=>place(layout,e.type,e.id));
-}
+import {X,Z,radius} from './field.js';
+export {initial,place,limit,arrange} from './field.js';
 function aim(a,b){return Math.atan2(b.x-a.x,b.z-a.z)}
 function turn(a,b,dt){
   const d=b-a;return a+Math.atan2(Math.sin(d),Math.cos(d))*Math.min(dt*14,1);
@@ -110,8 +87,8 @@ export class Fight{
         u.x+=u.vx*dt;u.z+=u.vz*dt;
         u.facing+=u.swivel*dt;u.tilt+=u.spin*dt;
         if(this.rule===9){
-          if(Math.abs(u.x)>5.8&&u.x*u.vx>0)u.vx*=-1;
-          if(Math.abs(u.z)>3.6&&u.z*u.vz>0)u.vz*=-1;
+          if(Math.abs(u.x)>X&&u.x*u.vx>0)u.vx*=-1;
+          if(Math.abs(u.z)>Z&&u.z*u.vz>0)u.vz*=-1;
         }
         if(u.y<-.22){
           u.y=-.22;
@@ -146,7 +123,7 @@ export class Fight{
       u.stagger=Math.max(0,u.stagger-dt*4.25);
       const dir=aim(u,target);
       u.facing=turn(u.facing,hero&&target===c?.18:dir,dt);
-      let speed=hero?2.86:tree?.87:1.53;
+      let speed=hero?3.64:tree?1.29:2.17;
       if(!hero&&this.rule===7)speed*=2;
       if(u===this.giant)speed*=2.3;
       if(!hero&&this.rule===1&&this.time<.93){
@@ -206,7 +183,7 @@ export class Fight{
         const k=i===0?.06:.5;
         a.x-=dx*k;a.z-=dz*k;b.x+=dx*(1-k);b.z+=dz*(1-k);
       }
-      a.x=clamp(a.x,-5.21,5.21);a.z=clamp(a.z,-3.64,2.87);
+      a.x=clamp(a.x,-X,X);a.z=clamp(a.z,-Z,Z);
     }
   }
 }

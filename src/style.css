@@ -10,7 +10,7 @@ body{margin:0;overflow:hidden;font:650 15px/1.35 Manrope,Arial,sans-serif;font-v
 svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;fill:none;display:block;flex:none}
 h1,h2,h3,p{margin:0}
 header,footer,nav,button,h1,#score,.team,.unit,.step,.tools{display:flex;align-items:center}
-header{position:fixed;top:clamp(16px,3.7vh,42px);left:var(--edge);right:var(--edge);justify-content:space-between}
+header{filter:drop-shadow(0 0 10px #fff9);position:fixed;top:clamp(16px,3.7vh,42px);left:var(--edge);right:var(--edge);justify-content:space-between}
 h1{font-weight:800;font-size:clamp(21px,1.85vw,32px);letter-spacing:-.052em;gap:10px}
 h1 svg{width:1.17em;height:1.26em;color:#195444}
 #score,#rule,#notice,#loading{position:fixed;left:50%;transform:translateX(-50%);white-space:nowrap}

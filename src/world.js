@@ -3,18 +3,19 @@ import {group,ico,tube,bake,surface,seeded,TAU,clamp} from './shapes.js';
 
 export function clearing(scene){
   const rand=seeded(637),range=(lo,hi)=>lo+(hi-lo)*rand(),pick=a=>a[Math.floor(rand()*a.length)];
-  scene.fog=new T.Fog(0xe4efea,15.5,39);
+  const terrain=group(scene);terrain.scale.set(2.38,1.88,2.38);
+  scene.fog=new T.Fog(0xe4efea,30,76);
   scene.add(new T.HemisphereLight(0xfffffb,0xffe4d7,1.86));
-  const sun=new T.DirectionalLight(0xfff0d9,2.29);sun.position.set(-9,12,6);
+  const sun=new T.DirectionalLight(0xfff0d9,2.29);sun.position.set(-21,32,14);
   sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);
-  Object.assign(sun.shadow.camera,{left:-11,right:11,top:10,bottom:-10,near:.5,far:45});
+  Object.assign(sun.shadow.camera,{left:-21,right:21,top:20,bottom:-20,near:.5,far:84});
   sun.shadow.bias=-.00023;sun.shadow.normalBias=.018;sun.shadow.radius=2;
   scene.add(sun);
   const rim=new T.DirectionalLight(0xe0faff,.85);rim.position.set(3,4,-5);scene.add(rim);
-  const cut=scene.userData.cut=new T.Plane(new T.Vector3(0,0,-1),6.42);
+  const cut=scene.userData.cut=new T.Plane(new T.Vector3(0,0,-1),16.52);
   function trim(mesh){mesh.material=mesh.material.clone();mesh.material.clippingPlanes=[cut]}
   // Overlapping ridgelines, with snow cut into irregular facets at the summits.
-  const far=group(scene);
+  const far=group(terrain);
   for(let k=0;k<28;k++){
     const a=k*TAU/28+.06,r=range(35,45);
     const g=group(far,Math.sin(a)*r,0,-Math.cos(a)*r);
@@ -41,7 +42,7 @@ export function clearing(scene){
   }
   const background=bake(far,false,false);
   background.material=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,fog:false});
-  const foothills=group(scene);
+  const foothills=group(terrain);
   for(let i=0;i<44;i++){
     const a=i*TAU/44,r=range(17,26);
     ico(foothills,pick([0x639388,0x72a095,0x78a6a0]),Math.sin(a)*r,-1.6,-Math.cos(a)*r,
@@ -62,11 +63,11 @@ export function clearing(scene){
   for(let i=0;i<28;i++)for(let j=0;j<28;j++){
     const a=field[i][j],b=field[i][j+1],c=field[i+1][j+1],d=field[i+1][j];
     const edge=clamp((Math.hypot(a[0],a[2])-5)/7,0,1);
-    const grass=()=>new T.Color(0xb3c993).lerp(new T.Color(0x77a78a),edge).multiplyScalar(range(.966,1.037));
+    const grass=()=>new T.Color(0xb2cb87).lerp(new T.Color(0x77a78a),edge).multiplyScalar(range(.966,1.037));
     triangle(a,c,b,grass());triangle(a,d,c,grass());
   }
-  surface(scene,positions,colors);
-  const forest=group(scene),outer=group(scene),details=group(scene);
+  surface(terrain,positions,colors);
+  const forest=group(terrain),outer=group(terrain),details=group(terrain);
   function pine(parent,x,z,h,palette){
     const g=group(parent,x,-.066,z);g.scale.setScalar(h);g.rotation.y=range(-.36,.36);
     tube(g,0x755745,0,.22,0,.022,.037,.46,7);
@@ -94,9 +95,9 @@ export function clearing(scene){
     ico(forest,pick([0x618c56,0x73a262,0x829f60,0x9ca69d]),x,-.03,z,w,w*range(.48,.93),w*.83);
   }
   trim(bake(forest,true,true));
-  for(let k=0;k<292;k++){
+  for(let k=0;k<580;k++){
     const x=range(-11,11),z=range(-8,7),r=Math.hypot(x,z*1.21);
-    if(r<5.9&&rand()<.88)continue;
+    if(r<5.9&&rand()<.51)continue;
     const h=range(.058,.172)*(r<6?.62:1);
     if(k%4===0){
       ico(details,pick([0x9ea990,0xabb5a0,0xc5c4a4]),x,.014,z,h*1.12,h*.48,h*.79);
@@ -113,7 +114,7 @@ export function clearing(scene){
   bake(details,false,true);
   const pollen=new T.InstancedMesh(new T.OctahedronGeometry(.022),new T.MeshBasicMaterial({color:0xfff8ce,transparent:true,opacity:.8}),21);
   const specks=Array.from({length:pollen.count},()=>[range(-8,8),range(.4,4),range(-5,2),range(.11,.29)]);
-  scene.add(pollen);
+  terrain.add(pollen);
   const m=new T.Matrix4();
   return t=>{
     specks.forEach(([x,y,z,v],i)=>pollen.setMatrixAt(i,m.makeTranslation(x+Math.sin(t*v+i)*.74,y+.34*Math.cos(t*v*2+i),z)));
