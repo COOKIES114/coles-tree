@@ -1,6 +1,6 @@
 import {group,box,rock,tube,branch,bake,TAU} from './shapes.js';
 export const villains=[
-  ['King Caw','bird','crown',0xe5ad0a,0xf15823],
+  ['King Caw','heavy','crown',0xe5ad0a,0xf15823],
   ['Featherbeard','bird','beard',0x303d6b,0x617999],
   ['Frostbite','bird','crystals',0x45cdeb,0xdbfaff],
   ['Drake Dracula','bird','bat',0x372542,0xe84372],
@@ -16,10 +16,10 @@ export const villains=[
 ];
 const hats=new Map();
 export function dress(unit,id){
-  const [name,type,style,c,d]=villains[id],bird=type==='bird';
+  const [name,type,style,c,d]=villains[id],bird=type==='bird',heavy=type==='heavy';
   if(!hats.has(id)){
-    const g=group(),top=group(g,0,bird?.31:.334,0),y=bird?.05:.028,z=bird?.582:.469;
-    top.scale.setScalar(bird?.88:1);
+    const g=group(),top=group(g,0,heavy?.412:bird?.31:.334,heavy?.134:0),y=bird?.05:.028,z=bird?.582:.469;
+    top.scale.setScalar(heavy?1.27:bird?.88:1);
     if(style==='crown'){
       tube(top,c,0,.126,0,.432,.38,.274,10);
       for(let i=0;i<8;i++)tube(top,c,.345*Math.sin(i*TAU/8),.338,.345*Math.cos(i*TAU/8),0,.167,.337,5);

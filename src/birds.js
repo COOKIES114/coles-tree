@@ -45,3 +45,24 @@ export function bird(body,head,arm,leg){
   }
   face(head(1.026));
 }
+
+// Much wider torso, a tucked head and short legs give the big bird a waddling gait.
+export function heavy(body,head,arm,leg){
+  ico(body,0xb92035,0,.962,-.087,.917,.787,.78,2);
+  ico(body,0xec3834,0,.941,.084,.878,.751,.74,2);
+  ico(body,0xff9a61,0,.792,.421,.693,.533,.494,2);
+  for(const s of [-1,1]){
+    const a=arm(s,.739,1.134);
+    const quills=group(a);quills.scale.set(1.63,1.38,1.52);wing(quills,s);
+    const l=leg(s,.31,.381);
+    const toes=group(l);toes.scale.set(1.46,1.19,1.46);foot(toes,s);
+    for(let i=0;i<3;i++){
+      const feather=rock(body,i===1?0x96233c:dark,s*(.127+i*.088),1.149,-.738+i*.037,.139,.456-.044*i,.138);
+      feather.rotation.x=-.846;feather.rotation.z=-s*.339;
+    }
+    for(let i=0;i<2;i++)ico(body,0xcf2c39,s*(.54+.095*i),.97+.094*i,.634-.076*i,.074,.056,.039);
+  }
+  const h=head(1.615),brow=group(h,0,0,.251);
+  brow.scale.set(1.43,1.232,1.33);face(brow);
+  for(const s of [-1,1])rock(h,0xcf2336,.44*s,-.098,.494,.223,.173,.17,1);
+}

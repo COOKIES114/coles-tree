@@ -20,14 +20,14 @@ export function effects(scene,overlay,project){
   }
   function word(p,text,c='#fff'){
     const el=document.createElement('div');el.className='word';el.textContent=text;el.style.color=c;
-    overlay.append(el);words.push({el,x:p.x,z:p.z,y:p.type==='bird'?1.33:1.8,age:0});
+    overlay.append(el);words.push({el,x:p.x,z:p.z,y:p.type==='heavy'?2.25:p.type==='bird'?1.33:1.8,age:0});
   }
   function event(name,u,fight){
     if(name==='bump'){
       burst(u,[0xfff8dd,0xffd36c,0xfffffe],7,2.37,1.31);
       if(words.length<2)word(u,u.hp+' HP','#fff5ba');
     }else if(name==='hit'){
-      burst(u,u.type==='bird'?[0xf44432,0xff7758,0xffdf36,0xffae0d]:[0xfcd732,0xffffff,0xff842c,0xc451e8],15,4.14);
+      burst(u,u.type==='bird'||u.type==='heavy'?[0xf44432,0xff7758,0xffdf36,0xffae0d]:[0xfcd732,0xffffff,0xff842c,0xc451e8],15,4.14);
       if(fight.combo>1)burst(u,[0xffefbb,0xb8efff],4,2.4);
       if(words.length<2&&fight.combo>1)word(u,fight.combo+'× KO');
       else if(fight.combo>2)words[words.length-1].el.textContent=fight.combo+'× KO';

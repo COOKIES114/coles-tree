@@ -6,7 +6,7 @@ An empty forest, up to eight invincible Coles and 48 opponents. Every Cole has b
 
 ## Play
 
-- Select **Cole** and click or drag on the blue half. Place **Birds** and **Goblins** on red. Drag a unit to move it. Right-click to erase, or choose the eraser on a touch screen.
+- Select **Cole** and click or drag on the blue half. Place **little birds**, **big birds** and **Goblins** on red. Drag a unit to move it. Right-click to erase, or choose the eraser on a touch screen.
 - Open **Roster** to add an individual fighter or all 13 at once. Click an active entry to remove it. Their fictional abilities can be combined in one battle. The portraits show the models used in the game. Five entries use costumed forest creatures and the diary keeper is a fictional girl.
 - The shuffle button cycles through a line, columns, a wedge and scattered positions. Undo restores the last edit, including a cleared field.
 - Use the settings sliders to activate an extra rule or turn on costumes for regular forest opponents.
@@ -15,7 +15,7 @@ An empty forest, up to eight invincible Coles and 48 opponents. Every Cole has b
 
 | Key | Action |
 | --- | --- |
-| 1 / 2 / 3 | Select Cole, Bird or Goblin |
+| 1 / 2 / 3 / 4 | Select Cole, little bird, big bird or Goblin |
 | X / Z | Select eraser or undo |
 | Space | Start, pause, resume or replay |
 | E | Wide Chromebook swing |

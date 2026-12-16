@@ -149,3 +149,27 @@ header,#score,footer,#rule,#notice,#victory{z-index:2}
 @media(max-width:395px){#setup .tools button:not(#cast){width:27px}#setup .tools svg{width:16px}#setup .tools{gap:0}#cast{padding:0 4px}}
 @media(max-width:340px){#setup .tools button:not(#cast){width:24px}#fight{min-width:66px;padding:0 8px}}
 @media(max-width:710px) and (max-height:540px){#setup .tools button:not(#cast){width:25px}#fight{min-width:63px;padding:0 6px}#fight svg{display:none}#setup .pick img{display:none}}
+
+@media(min-width:851px) and (max-width:1060px){
+  #setup{padding:6px;gap:4px;font-size:14px}
+  #setup .pick{padding:2px 6px 2px 3px;gap:5px}
+  #setup .pick img{width:32px;height:35px}
+  #setup .tools button:not(#cast){width:32px}
+  #setup kbd{display:none}
+  #setup #fight{min-width:98px;padding:0 13px}
+}
+@media(min-width:761px) and (max-width:850px){
+  #setup .pick img{display:none}
+  #setup .pick{padding:0 7px}
+}
+@media(max-width:760px) and (min-height:541px){
+  #setup{width:min(436px,97vw)}
+  #setup .pick{flex:1;padding:2px 2px 1px;position:relative;display:grid;grid-template-rows:36px 16px;height:61px;gap:0;font-size:12px}
+  #setup .pick img{width:33px;height:33px;margin:auto}
+  #setup .pick output{position:absolute;right:4px;top:4px;font-size:11px}
+  #hint{bottom:151px}
+}
+@media(max-height:540px) and (max-width:850px){
+  #setup .pick img{display:none}
+  #setup .pick{padding:0 4px}
+}

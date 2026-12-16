@@ -1,4 +1,4 @@
-import {bird} from './birds.js';
+import {bird,heavy} from './birds.js';
 import {guest} from './guests.js';
 import {isGuest} from './profiles.js';
 import {chromebook} from './chromebook.js';
@@ -138,7 +138,7 @@ function goblin(body,head,arm,leg){
     spike.rotation.x=-.36-k*.158;
   }
 }
-const models={cole,goblin,bird},templates=new Map();
+const models={cole,goblin,bird,heavy},templates=new Map();
 export function actor(type,id){
   if(isGuest(id))type=id;
   if(!templates.has(type)){
@@ -156,7 +156,7 @@ export function actor(type,id){
     templates.set(type,g);
   }
   const puppet=templates.get(type).clone(),root=group(),pivot=group(root);
-  const mid=isGuest(type)?1.32:{cole:1.615,goblin:.81,bird:.68}[type];
+  const mid=isGuest(type)?1.32:{cole:1.615,goblin:.81,bird:.68,heavy:1.036}[type];
   pivot.position.y=mid;puppet.position.y=-mid;pivot.add(puppet);
   const [body,head,leftArm,leftLeg,rightArm,rightLeg]=['body','head','arm-1','leg-1','arm1','leg1'].map(name=>puppet.getObjectByName(name));
   const elbows=[-1,1].map(s=>puppet.getObjectByName('elbow'+s));

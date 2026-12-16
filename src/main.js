@@ -30,18 +30,18 @@ function snapshot(){
 }
 function hint(message){
   clearTimeout(hintTimer);
-  const base=tool==='cole'?'Place Cole on blue':tool==='erase'?'Drag to remove fighters':'Place '+(tool==='bird'?'birds':'goblins')+' on red';
+  const base=tool==='cole'?'Place Cole on blue':tool==='erase'?'Drag to remove fighters':'Place '+(tool==='heavy'?'big birds':tool==='bird'?'little birds':'goblins')+' on red';
   $('hint').textContent=message||(innerWidth<650?base:base+'   ·   Drag to place   ·   Shift + drag to orbit');
   if(message)hintTimer=setTimeout(()=>hint(),1650);
 }
 function selectTool(type){
   tool=type;
-  for(const key of ['cole','bird','goblin','erase'])$(key).setAttribute('aria-pressed',key===type);
+  for(const key of ['cole','bird','heavy','goblin','erase'])$(key).setAttribute('aria-pressed',key===type);
   hint();
 }
 
 const particles=effects(scene,$('fx'),project),visuals=modifiers(scene);
-const outfits={bird:[],goblin:[]};
+const outfits={bird:[],heavy:[],goblin:[]};
 villains.forEach((entry,i)=>outfits[entry[1]].push(i));
 let last=performance.now(),remainder=0;
 function sound(f,g,d=.13,vol=.055,kind='sine',delay=0){
@@ -95,7 +95,7 @@ function portrait(type,id){
   if(!portraits.has(key)){
     const studio=new T.Scene(),model=actor(type,id),guest=isGuest(id);
     if(id!=null&&!guest)dress(model,id);
-    const [center,r]=guest?[2.31,.636]:type==='bird'?[1.012,.68]:type==='cole'?[2.72,.814]:[1.274,.917];
+    const [center,r]=guest?[2.31,.636]:type==='heavy'?[1.211,1.133]:type==='bird'?[1.012,.68]:type==='cole'?[2.72,.814]:[1.274,.917];
     const lens=new T.OrthographicCamera(-r,r,r,-r,.01,12);
     lens.position.set(0,center+.48,6);lens.lookAt(0,center,0);
     const keylight=new T.DirectionalLight(0xfff5ec,2.3);
@@ -114,7 +114,7 @@ function sync(){
   $('blueCount').textContent=fight.heroes.length;
   $('teamName').textContent=fight.heroes.length===1?'Cole':'Coles';
   $('back').disabled=!history.length;
-  for(const type of ['cole','bird','goblin']){
+  for(const type of ['cole','bird','heavy','goblin']){
     const n=layout.filter(u=>u.type===type&&u.id==null).length;
     $(type).querySelector('output').textContent=n;
 
@@ -162,7 +162,7 @@ function victory(){
   particles.event('win',fight.cole,fight);$('controls').hidden=true;$('victory').hidden=false;
   const tally=new Map();
   for(const u of fight.eliminations){
-    const name=presets[u.id]?.[0]??(u.type==='bird'?'Bird':'Goblin');
+    const name=presets[u.id]?.[0]??(u.type==='heavy'?'Big bird':u.type==='bird'?'Little bird':'Goblin');
     tally.set(name,(tally.get(name)??0)+1);
   }
   $('names').textContent=[...tally].map(([name,n])=>n===1?name:name+' × '+n).join('  ·  ');
@@ -225,13 +225,19 @@ function pose(u){
         a.arms[i].rotation.set(won?-.58:j*.51+.18+u.punch*.41,-.17,
           won?2.19+.16*b:.134+.036*b+.18*u.punch);
       }
-    }else if(u.type==='bird'){
+    }else if(u.type==='bird'||u.type==='heavy'){
       const flap=Math.sin(u.phase*1.67)*w;
       a.legs[i].rotation.set(j*side*.78,0,side*.063);
       a.arms[i].rotation.set(-.21+.11*b-j*side*.42-u.punch*1.84,.08*side,
         side*(.36+.39*w+.29*flap+(i===1?1.97*(1-w)+u.wind*3:0)));
-      a.head.rotation.x+=u.punch*.52-u.wind*1.23;
-      a.head.rotation.z+=.069*(1-w);
+      if(i===0){
+        a.head.rotation.x+=u.punch*.72-u.wind*1.55;
+        a.head.rotation.z+=.131*(1-w);
+        if(u.type==='heavy'){
+          a.pivot.rotation.z+=j*.161;
+          a.body.scale.y+=.047*Math.cos(u.phase*2)*w;
+        }
+      }
     }else{
       a.legs[i].rotation.x=j*side*.711;
       a.legs[i].rotation.z=side*.085;
@@ -275,7 +281,7 @@ function loop(now){
   visuals(fight,mode,models);particles.update(delta);renderer.render(scene,camera);requestAnimationFrame(loop);
 }
 function button(id,fn){$(id).onclick=()=>{sound(386,611,.081,.041);fn()}}
-for(const type of ['cole','bird','goblin']){
+for(const type of ['cole','bird','heavy','goblin']){
   $(type).prepend(portrait(type));button(type,()=>selectTool(type));
 }
 selectTool('cole');
@@ -382,7 +388,7 @@ addEventListener('keydown',e=>{
   if(!$('dialog').open)keys.add(e.code);
   if($('dialog').open||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;
   if(mode==='edit'){
-    const key={Digit1:'cole',Digit2:'bird',Digit3:'goblin',KeyX:'erase',KeyZ:'back'}[e.code];
+    const key={Digit1:'cole',Digit2:'bird',Digit3:'heavy',Digit4:'goblin',KeyX:'erase',KeyZ:'back'}[e.code];
     if(key){$(key).click();return}
   }
   if(e.code==='KeyV'){$('overview').click();return}
