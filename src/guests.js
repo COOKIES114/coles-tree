@@ -37,4 +37,18 @@ export function guest(id,body,head,arm,leg){
     for(let i=0;i<6;i++)rock(h,i%2?0xa69d98:0xb9b2ac,(i-2.5)*.071,.27-.01*i,.1,.098,.085,.119).rotation.z=.28;
     h.rotation.z=.09;
   }
+  if(style==='part'){
+    // Plain grey jacket, swept fringe and narrow moustache.
+    patch(coat,0xcdcec4,[[-.223,2.081],[0,1.736],[.223,2.081]],.263,.013);
+    patch(coat,dark,[[-.065,2.08],[0,2.021],[.065,2.08],[.043,1.873],[0,1.775],[-.041,1.873]],.281,.01);
+    for(const s of [-1,1]){
+      patch(coat,0x686f68,[[0,1.686],[s*.131,2.103],[s*.243,1.985],[s*.152,1.933],[s*.206,1.875]],.269,.014);
+      for(let j=0;j<3;j++)ico(coat,0xc3c1b1,s*.070,1.655-.107*j,.247,.02,.02,.014);
+    }
+    tube(coat,0x38312a,0,1.425,0,.363,.363,.077,11).scale.z=.722;
+    box(coat,0xc1b8a3,0,1.422,.264,.117,.08,.018,.12);
+    rock(h,0x1f1c20,.064,.212,.15,.212,.099,.112,1).rotation.z=-.39;
+    rock(h,0x342b28,-.16,.206,.122,.093,.084,.106).rotation.z=.357;
+    box(h,dark,0,-.111,.257,.095,.062,.021,.07);
+  }
 }

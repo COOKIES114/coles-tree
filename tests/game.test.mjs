@@ -57,3 +57,42 @@ test('position rewind, linked guards, giant and three decoys',()=>{
   const clones=new Fight(initial(),undefined,10);
   assert.equal(clones.decoys.length,3);assert.equal(clones.remaining,initial().length-1);
 });
+
+import {profiles,isGuest} from '../src/profiles.js';
+import {check,formation,X,Z} from '../src/field.js';
+test('every guest has an articulated body, an ability, and finite airborne joints',()=>{
+  for(const id of Object.keys(profiles).map(Number)){
+    assert.ok(isGuest(id));
+    const a=actor('guest',id),battle=new Fight([initial()[0],{x:2,z:1,type:'guest',id}]);
+    const u=battle.foes[0];
+    assert.ok(battle.has(id));assert.equal(a.arms.length,2);
+    for(let i=0;i<1600&&!u.dead;i++)battle.step(1/90);
+    assert.ok(u.dead);
+    for(let i=0;i<190;i++)battle.step(1/90);
+    u.doll.pose(a,u);
+    for(const p of u.doll.parts){
+      assert.ok(p.pos.toArray().every(Number.isFinite));assert.ok(p.pos.y>=p.r-.001);
+    }
+  }
+});
+test('Crowds and every formation fit their deployment zones',()=>{
+  const a=[];
+  for(let i=0;i<8;i++)place(a,'cole');
+  for(let i=0;i<48;i++)place(a,'tree');
+  assert.equal(a.length,56);
+  for(const kind of ['wedge','line','column','scatter']){
+    formation(a,kind);
+    a.forEach(({type,x,z},i)=>assert.equal(check(a,type,x,z,i),'',kind+' at '+x+', '+z));
+  }
+  assert.ok(check([], 'tree',-2,0));
+  assert.ok(check([], 'cole',-X-1,Z));
+  simulate(a,-1,false);
+});
+test('even multiple Coles stay invincible and follow input',()=>{
+  const fight=new Fight([{type:'goblin',x:12,z:4},{type:'cole',x:-6,z:-1},{type:'cole',x:-3,z:4}]);
+  for(const c of fight.heroes){fight.hit(c,fight.foes[0]);assert.ok(!c.dead)}
+  fight.control={x:-1,z:0};
+  for(let i=0;i<50;i++)fight.step(1/90);
+  assert.ok(fight.cole.x< -7);
+  assert.equal(actor('cole').laptop.children[0].name,'School Chromebook');
+});
