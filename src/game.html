@@ -61,18 +61,23 @@
 <button id="pause" title="Pause or resume (Space)" aria-label="Pause or resume"><svg><use href="#pauseIcon"/></svg></button>
 <button id="speed" title="Change speed (T)">1×</button>
 <button id="pilot" title="Toggle control of Cole (P)" aria-pressed="false">Control Cole</button>
+<button id="end" hidden title="Stop and show results">End run</button>
 <button id="swing" class="action" title="Chromebook swing (E)"><svg><use href="#bolt"/></svg><span>Swing</span><kbd>E</kbd></button>
 </footer>
-<section id="victory" hidden><h2>Cole wins</h2><p id="stats"></p><div id="report"><strong>Eliminated</strong><p id="names"></p></div><footer><button id="edit">Setup</button><button class="action" id="again"><svg><use href="#undo"/></svg>Replay</button></footer></section>
+<section id="victory" hidden><h2 id="result">Cole wins</h2><p id="stats"></p><div id="report"><strong>Eliminated</strong><p id="names"></p></div><footer><button id="edit">Setup</button><button class="action" id="again"><svg><use href="#undo"/></svg>Replay</button></footer></section>
 <dialog id="dialog" aria-labelledby="heading"><button id="close" title="Close" aria-label="Close"><svg><use href="#cross"/></svg></button><h2 id="heading">How to play</h2>
 <div id="instructions">
 <p>Cole is invincible. How quickly can he clear the forest?</p>
-<h3>Set up</h3><p>Choose Cole, a little bird, a big bird or a Goblin, then tap or drag across the field to deploy. Select Roster to add fighters with abilities. Select the same fighter again to remove them. Combine up to 48 enemies. Press V for a full map view. Drag any fighter to move them. Shuffle to rearrange the field.</p>
+<h3>Set up</h3><p>Choose Cole, a little bird, a big bird or a Goblin, then tap or drag across the field to deploy. Open Roster to set enemy counts. Up to 96 fight at once. Extra copies arrive as others fall. Press V for a full map view. Drag any fighter to move them. Shuffle to rearrange the field.</p>
+<h3>Endless</h3><p>Tap ∞ beside any fighter for endless replacements. Set how many to deploy at once and press Done. Choose End run to see every elimination.</p>
 <h3>Battle</h3><p>Cole fights automatically. Cole swings his open school Chromebook. Press E for a wider hit when enemies are close. Press P to steer Cole with WASD or tap a destination. Press P again to return to automatic combat. Shift-drag to orbit, then scroll or pinch to zoom.</p>
 <div class="keys"><kbd>Space</kbd>Start or pause<kbd>E</kbd>Chromebook swing<kbd>R</kbd>Setup<kbd>T</kbd>Speed<kbd>P</kbd>Control Cole<kbd>V</kbd>Full map<kbd>C</kbd>Reset view<kbd>M</kbd>Sound</div>
 </div>
-<div id="roster" hidden><div id="members"></div>
-<div class="rosterTools"><button id="all">Add all 13</button><button id="remove">Remove roster</button></div></div>
+<div id="roster" hidden>
+<p class="rosterHelp">Type a count or tap <b>∞</b> for endless replacements. Up to 96 fight at once.</p>
+<div id="members"></div>
+<div class="rosterTools"><button id="all">Add all 13</button><button id="remove">Clear</button>
+<span id="capacity" aria-live="polite"></span><button id="done" class="action">Done</button></div></div>
 <div id="choices" hidden></div></dialog>
 <div id="loading">Loading the clearing…</div>
 <!--CREDITS--><script>/*JS*/</script></body></html>

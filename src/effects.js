@@ -36,7 +36,7 @@ export function effects(scene,overlay,project){
       if(!words.length)word(u,name==='guard'?'Blocked':'0 damage','#8be8ff');
     }else if(name==='beat'){
       wave(u,0xea79ff,6,.48);
-    }else if(name==='bounce'||name==='poof'){
+    }else if(name==='bounce'||name==='poof'||name==='spawn'){
       burst(u,[0xffe7b7,0xfffcdd,0xffd781],12,2.13,.41);
     }else if(name==='win'){
       burst(u,[0xffce22,0xff5331,0x29b8fb,0xfff6ed,0xb270ff],83,6.1,1.9);

@@ -1,4 +1,4 @@
-// Menu labels select physics rules. The two forest units stay the same.
+// Menu labels select battle rules that can also be enabled through the roster.
 export const presets=[
   ['Darth Vader','Gravity Well','All fighters are pulled toward the center of the clearing.'],
   ['Hitler','Bad Orders','The forest team bunches up before charging Cole.'],

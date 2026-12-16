@@ -14,20 +14,45 @@ export class Fight{
     this.rules=new Set(layout.map(u=>u.id).filter(Number.isInteger));
     if(rule>=0)this.rules.add(rule);
     this.emit=emit;this.time=0;this.kos=0;this.combo=0;this.last=-5;this.best=0;this.cool=0;
-    this.units=layout.map((p,i)=>({...p,i,hero:p.type==='cole',guest:isGuest(p.id),bank:0,sway:0,vx:0,vz:0,y:0,vy:0,lean:0,tilt:0,spin:0,
-      phase:i*1.651,walk:0,wind:0,punch:0,delay:.5+(i*37%10)*.068,stagger:0,dead:false,
-      facing:p.type==='cole'?.81:-.82,rad:radius(p.type),side:1,hop:0,swivel:0,
-      hp:p.type==='cole'?Infinity:p.id!=null?6:p.type==='heavy'?7:p.type==='bird'?2:3,size:1,guard:p.type!=='cole'&&this.has(6),immune:0,evaded:false}));
+    this.units=layout.map((p,i)=>this.spawn(p,i));
+    this.reserves=this.units.map(p=>p.repeat?Infinity:(p.copies??1)-1);
+    this.tally=new Map();
     this.heroes=this.units.filter(u=>u.hero);
     this.cole=this.heroes[0]||{x:-4,z:0};
     this.foes=this.units.filter(u=>!u.hero);
+    this.endless=this.foes.some(p=>p.repeat);
+    this.total=this.foes.length+this.reserves.reduce((sum,n)=>sum+n,0);
+    this.active=this.foes.length;
     this.origin={x:this.cole.x,z:this.cole.z};
     this.table={x:clamp(this.cole.x+1.2,-X,X),z:clamp(this.cole.z-1.6,-Z,Z)};
     this.decoys=[{x:-.85,z:-2.45},{x:1.14,z:.38},{x:-1.55,z:1.96}];
     this.island=0;this.giant=null;
   }
   has(id){return this.rules.has(id)}
-  get remaining(){return this.foes.length-this.kos}
+  get remaining(){return this.total-this.kos}
+  spawn(p,i){
+    return {...p,i,hero:p.type==='cole',guest:isGuest(p.id),bank:0,sway:0,vx:0,vz:0,y:0,vy:0,lean:0,tilt:0,spin:0,
+      phase:i*1.651,walk:0,wind:0,punch:0,delay:.5+(i*37%10)*.068,stagger:0,dead:false,
+      facing:p.type==='cole'?.81:-.82,rad:radius(p.type),side:1,hop:0,swivel:0,
+      hp:p.type==='cole'?Infinity:p.id!=null?6:p.type==='heavy'?7:p.type==='bird'?2:3,size:1,guard:p.type!=='cole'&&this.has(6),immune:0,evaded:false};
+  }
+  reinforce(u){
+    const {type,id,i}=u;
+    // Try several entry points along the red edge, well away from Cole.
+    let best=-1,point;
+    for(let j=0;j<12;j++){
+      const x=X-1-Math.random()*3.3,z=(Math.random()*2-1)*(Z-.6);
+      let distance=Infinity;
+      for(const ally of this.heroes)distance=Math.min(distance,Math.hypot(x-ally.x,z-ally.z)*.37);
+      for(const f of this.foes)if(!f.dead)distance=Math.min(distance,Math.hypot(x-f.x,z-f.z));
+      if(distance>best){point={x,z};best=distance}
+      if(best>2.55)break;
+    }
+    if(this.giant===u)this.giant=null;
+    if(this.reserves[i]!==Infinity)this.reserves[i]--;
+    Object.assign(u,this.spawn({...point,type,id},i),{down:0,doll:null,bounces:0});
+    this.active++;this.emit('spawn',u);
+  }
   hit(u,from,boost=1){
     if(u.hero||u.dead||u.immune>0)return;
     if(u.guard){
@@ -41,7 +66,14 @@ export class Fight{
       u.vx=Math.sin(a)*5.86;u.vz=Math.cos(a)*5.86;u.stagger=1;u.immune=.238;
       u.sway+=4;this.emit('bump',u);return;
     }
-    this.eliminations.push(u);
+    // The result is bounded by the number of fighter types, even on long runs.
+    const key=u.id??u.type;
+    let entry=this.tally.get(key);
+    if(!entry){
+      entry={id:u.id,type:u.type,count:0};
+      this.tally.set(key,entry);this.eliminations.push(entry);
+    }
+    entry.count++;this.active--;
     u.dead=true;u.down=0;u.bounces=0;this.kos++;
     const a=aim(from,u)+(Math.random()-.5)*.321;
     const power=(u.type==='heavy'?4.86:u.type==='bird'?9.35:7.42)*boost;
@@ -64,6 +96,9 @@ export class Fight{
   }
   step(dt){
     this.time+=dt;this.cool=Math.max(0,this.cool-dt);
+    if(this.total>this.foes.length){
+      for(const u of this.foes)if(u.dead&&u.down>=1.68&&this.reserves[u.i])this.reinforce(u);
+    }
     const c=this.cole,live=this.foes.filter(e=>!e.dead);
     if(live.length&&this.time>=this.nextEvent){
       this.nextEvent+=2.7;
@@ -96,6 +131,9 @@ export class Fight{
     if(this.has(12)&&live.length===1&&!this.giant){
       this.giant=live[0];this.giant.size=1.52;this.emit('poof',this.giant);
     }
+    let cx=0,cz=0;
+    const groupUp=this.has(1)&&this.time<.93;
+    if(groupUp)for(const e of live){cx+=e.x/live.length;cz+=e.z/live.length}
     for(const u of this.units){
       if(u.dead){
         u.down+=dt;
@@ -138,10 +176,9 @@ export class Fight{
       let speed=hero?2.75:heavy?1.01:bird?2.16:1.57;
       if(!hero&&this.has(7))speed*=2;
       if(u===this.giant)speed*=2.3;
-      if(!hero&&this.has(1)&&this.time<.93){
-        const center=live.reduce((v,e)=>[v[0]+e.x/live.length,v[1]+e.z/live.length],[0,0]);
-        u.vx+=(center[0]-u.x)*dt*11;
-        u.vz+=(center[1]-u.z)*dt*11;
+      if(!hero&&groupUp){
+        u.vx+=(cx-u.x)*dt*11;
+        u.vz+=(cz-u.z)*dt*11;
       }
       if(!hero&&this.has(11)&&!u.evaded&&dist<1.63){
         u.evaded=true;const k=u.z>0?-1:1;
@@ -195,9 +232,10 @@ export class Fight{
       const a=this.units[i];if(a.dead)continue;
       for(let j=i+1;j<this.units.length;j++){
         const b=this.units[j];if(b.dead)continue;
-        const len=length(b.x-a.x,b.z-a.z),gap=a.rad+b.rad-len;
-        if(gap<=0)continue;
-        const angle=aim(a,b),dx=Math.sin(angle)*gap*.53,dz=Math.cos(angle)*gap*.53;
+        const x=b.x-a.x,z=b.z-a.z,r=a.rad+b.rad,d2=x*x+z*z;
+        if(d2>=r*r)continue;
+        const factor=d2?(r/Math.sqrt(d2)-1)*.53:0;
+        const dx=x*factor,dz=d2?z*factor:r*.53;
         const k=a.hero===b.hero?.5:a.hero?.11:.89;
         a.x-=dx*k;a.z-=dz*k;b.x+=dx*(1-k);b.z+=dz*(1-k);
       }

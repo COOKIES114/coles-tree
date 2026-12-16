@@ -1,3 +1,4 @@
+import {limit} from './field.js';
 // Each rule owns only its small, temporary scene props. Reuse the geometry on replay.
 import * as T from 'three';
 import {actor} from './cast.js';
@@ -42,7 +43,7 @@ export function modifiers(scene){
     m.rotation.y=.71;props.add(m);return m;
   });
   const lines=new T.BufferGeometry();
-  const pos=new T.BufferAttribute(new Float32Array(48*3),3);
+  const pos=new T.BufferAttribute(new Float32Array(limit*3),3);
   lines.setAttribute('position',pos);
   const links=new T.Line(lines,new T.LineBasicMaterial({color:0xf1e695}));
   links.frustumCulled=false;props.add(links);

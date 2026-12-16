@@ -1,5 +1,7 @@
+import {openRoster} from './roster-panel.js';
+import {labelOf,loadMatch} from './army.js';
 import {boundary} from './markers.js';
-import {isGuest,profiles} from './profiles.js';
+import {isGuest} from './profiles.js';
 import {check,formation} from './field.js';
 import * as T from 'three';
 import {presets} from './presets.js';
@@ -8,7 +10,7 @@ import {effects} from './effects.js';
 import {clearing} from './world.js';
 import {actor} from './cast.js';
 import {villains,dress} from './roster.js';
-import {Fight,initial,arrange,limit,place} from './sim.js';
+import {Fight,initial,limit} from './sim.js';
 import {clamp,group} from './shapes.js';
 const $=id=>document.getElementById(id),canvas=$('game');
 const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'high-performance'});
@@ -108,20 +110,27 @@ function portrait(type,id){
 }
 
 const ringGeo=new T.RingGeometry(.947,1,64),heroRing=new T.MeshBasicMaterial({color:0x177d9d}),foeRing=new T.MeshBasicMaterial({color:0xbf503b});
+const compact=new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1});
+function score(){
+  $('left').textContent=fight.endless?'∞':compact.format(fight.remaining);
+  const count=fight.active;
+  $('enemyLabel').textContent=fight.endless?
+    count+' active'+(mode==='battle'?' · '+compact.format(fight.kos)+' KOs':''):
+    fight.remaining===1?'Enemy':'Enemies';
+}
 function sync(){
-  $('left').textContent=fight.remaining;
-  $('enemyLabel').textContent=fight.remaining===1?'Enemy':'Enemies';
+  score();
   $('blueCount').textContent=fight.heroes.length;
   $('teamName').textContent=fight.heroes.length===1?'Cole':'Coles';
   $('back').disabled=!history.length;
   for(const type of ['cole','bird','heavy','goblin']){
-    const n=layout.filter(u=>u.type===type&&u.id==null).length;
-    $(type).querySelector('output').textContent=n;
-
+    const group=layout.filter(u=>u.type===type&&u.id==null);
+    $(type).querySelector('output').textContent=group.some(u=>u.repeat)?'∞':
+      compact.format(group.reduce((sum,u)=>sum+(u.copies??1),0));
   }
   $('clear').disabled=!layout.length;
-  const count=layout.filter(u=>u.id!=null).length;
-  $('cast').textContent=count?'Roster · '+count:'Roster';
+  const count=layout.reduce((sum,u)=>sum+(u.id!=null?(u.copies??1):0),0);
+  $('cast').textContent=fight.endless?'Roster ∞':count?'Roster · '+compact.format(count):'Roster';
   $('fight').disabled=!fight.remaining||!fight.heroes.length;
 }
 function reset(keepDrag=false){
@@ -141,6 +150,7 @@ function reset(keepDrag=false){
   }
   boundaryLines.visible=rings.visible=true;$('hint').hidden=false;
   $('swing').disabled=false;
+  $('end').hidden=!(fight.endless||fight.total>limit);
   $('setup').hidden=false;$('controls').hidden=$('victory').hidden=true;
   particles.clear();$('speed').textContent='1×';
   $('pause').querySelector('use').setAttribute('href','#pauseIcon');
@@ -154,19 +164,17 @@ function reset(keepDrag=false){
 function start(){
   if(!fight.heroes.length||!fight.foes.length)return;
   reset();if(overhead){overhead=false;pitch=.405;zoom=1}mode='battle';boundaryLines.visible=rings.visible=false;$('hint').hidden=true;$('setup').hidden=true;$('controls').hidden=false;
+  score();
   sound(244,485,.21,.13,'triangle');sound(399,730,.2,.134,'triangle',.145);
 }
-function victory(){
-  mode='won';speed=1;
-  $('rule').hidden=true;
+function victory(stopped=false){
+  mode='won';speed=1;paused=false;drag=null;
+  $('rule').hidden=$('notice').hidden=true;
+  $('result').textContent=stopped?'Run complete':'Cole wins';
   particles.event('win',fight.cole,fight);$('controls').hidden=true;$('victory').hidden=false;
-  const tally=new Map();
-  for(const u of fight.eliminations){
-    const name=presets[u.id]?.[0]??(u.type==='heavy'?'Big bird':u.type==='bird'?'Little bird':'Goblin');
-    tally.set(name,(tally.get(name)??0)+1);
-  }
-  $('names').textContent=[...tally].map(([name,n])=>n===1?name:name+' × '+n).join('  ·  ');
-  $('stats').textContent=fight.kos+' KOs   •   '+fight.finish.toFixed(2)+'s   •   '+fight.best+'× combo';
+  $('names').textContent=fight.eliminations.map(u=>labelOf(u)+(u.count>1?' × '+u.count.toLocaleString():'')).join('  ·  ')||'None';
+  $('stats').textContent=fight.kos.toLocaleString()+' KOs   •   '+(fight.finish??fight.time).toFixed(2)+'s   •   '+fight.best+'× combo';
+  score();
   [392,523,659,784,1046].forEach((n,i)=>sound(n,n,.47,.091,'triangle',i*.085));
 }
 function onEvent(event,u){
@@ -175,7 +183,8 @@ function onEvent(event,u){
   if(event==='poof')sound(299,72,.14,.018);
   if(event==='beat')sound(109,41,.28,.17);
   if(event==='bump'){shake=.051;sound(195,67,.14,.114,'triangle')}
-  if(event==='hit'){shake=.095;sync();sound(149,34,.25,.26,'triangle')}
+  if(event==='spawn')score();
+  if(event==='hit'){shake=.095;score();sound(149,34,.25,.26,'triangle')}
 
   if(event==='bounce')sound(94,44,.11,.03);
 
@@ -191,7 +200,10 @@ function pose(u){
   const a=models[u.i],hero=u.hero,active=mode!=='edit',won=mode==='won',w=u.walk;
   const b=Math.sin(t*2.9+u.i*1.91),j=Math.sin(u.phase)*w;
   a.root.visible=true;a.root.scale.setScalar(u.size);
-  if(u.dead){u.doll.pose(a,u);return}
+  if(u.dead){
+    if(u.down>3.8&&fight.total>32){a.root.visible=false;return}
+    u.doll.pose(a,u);return;
+  }
   a.root.rotation.set(0,0,0);
   a.root.position.set(u.x,u.y+u.hop+(drag?.index===u.i?.23:0),u.z);
   a.root.rotation.y=u.facing-(hero&&!active&&camera.aspect<.85?.32:0);
@@ -239,8 +251,7 @@ function pose(u){
         }
       }
     }else{
-      a.legs[i].rotation.x=j*side*.711;
-      a.legs[i].rotation.z=side*.085;
+      a.legs[i].rotation.set(j*side*.711,0,side*.085);
       a.arms[i].rotation.set(-j*side*.89-.191+b*.096-reach*1.91+(side===u.side?u.wind*3.66:0),
         0,side*(.221+b*.054+(active?.183:0)));
     }
@@ -293,6 +304,7 @@ button('back',()=>{
   if(!history.length)return;
   layout.splice(0,layout.length,...history.pop());reset();
 });
+button('end',()=>victory(true));
 button('fight',start);button('again',start);button('edit',reset);button('stop',reset);
 button('shuffle',()=>{
   if(!layout.length){hint('Place some units first');return}
@@ -322,41 +334,15 @@ function panel(choose){
   $('dialog').showModal();$('dialog').scrollTop=0;
 }
 button('help',()=>panel(false));
-function addMember(id){
-  const type=isGuest(id)?'guest':villains[id][1];
-  // Give the newcomer a front-row place on the red half.
-  for(const x of [1.18,3.24,5.3,7.36,9.42,11.48,13.54])for(const z of [.04,2.08,-2.08,4.12,-4.12,6.16,-6.16,8.2,-8.2]){
-    if(!check(layout,type,x,z)){layout.push({type,id,x,z});return}
-  }
-  place(layout,type,id);
-}
-button('cast',()=>{
-  const menu=$('members');menu.replaceChildren();
-  presets.forEach(([label,name,info],i)=>{
-    const item=document.createElement('button'),sub=document.createElement('small');
-    const at=layout.findIndex(u=>u.id===i);
-    item.textContent=label;item.title=info;
-    sub.textContent=name;item.append(sub);item.prepend(portrait(isGuest(i)?'guest':villains[i][1],i));item.setAttribute('aria-pressed',at>=0);
-    item.disabled=at<0&&fight.foes.length>=limit;
-    item.onclick=()=>{
-      snapshot();if(at>=0)layout.splice(at,1);else addMember(i);
-      $('dialog').close();reset();
-    };
-    menu.append(item);
-  });
-  $('all').disabled=fight.foes.filter(u=>u.id==null).length+13>limit;
-  $('remove').disabled=!layout.some(u=>u.id!=null);
-  $('heading').textContent='Roster';$('instructions').hidden=$('choices').hidden=true;$('roster').hidden=false;
-  $('dialog').showModal();$('dialog').scrollTop=0;
-});
-button('all',()=>{
-  snapshot();presets.forEach((p,id)=>{if(!layout.some(u=>u.id===id))addMember(id)});
-  formation(layout,'wedge');overview();reset();$('dialog').close();
-});
-button('remove',()=>{
-  snapshot();for(let i=layout.length-1;i>=0;i--)if(layout[i].id!=null)layout.splice(i,1);
-  reset();$('dialog').close();
-});
+button('cast',()=>openRoster(layout,portrait,apply=>{
+  snapshot();
+  const many=apply();
+  if(many)overview();
+  reset();
+  if(!fight.heroes.length)selectTool('cole');
+  else if(fight.endless)hint('Endless replacements · Press Battle to start');
+  else if(fight.total>limit)hint('Reserves enter as fighters fall');
+}));
 button('presets',()=>{
   $('choices').replaceChildren();
   const clothes=document.createElement('button');
@@ -381,7 +367,7 @@ button('presets',()=>{
   $('choices').append(clothes);
   panel(true);
 });
-function overview(){overhead=true;yaw=0;pitch=1.16;zoom=.59;$('home').hidden=false}
+function overview(){overhead=true;yaw=0;pitch=1.16;zoom=camera.aspect<1?.59:.53;$('home').hidden=false}
 addEventListener('keyup',e=>keys.delete(e.code));
 addEventListener('blur',()=>keys.clear());
 addEventListener('keydown',e=>{
@@ -436,7 +422,7 @@ function paint(v,first=false){
       drag.saved=true;layout.push({type:tool,x,z});reset(true);sound(425,622,.061,.032);
     }
   }
-  if(first&&error)hint(error);
+  if(first&&error)hint(error==='Red team full'?'Field full · Add reserves in Roster':error);
 }
 canvas.oncontextmenu=e=>e.preventDefault();
 canvas.onpointerdown=e=>{
@@ -481,4 +467,8 @@ canvas.onpointermove=e=>{
 };
 canvas.onlostpointercapture=e=>{touches.delete(e.pointerId);drag=null;canvas.style.cursor=mode==='edit'?'crosshair':'grab'};
 canvas.onwheel=e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.49,3.7);$('home').hidden=false};
-reset();$('loading').hidden=true;requestAnimationFrame(loop);
+const quickMatch=loadMatch(layout,new URLSearchParams(location.search).get('endless'));
+if(quickMatch)overview();
+reset();
+if(quickMatch)hint('Endless replacements · Press Battle to start');
+$('loading').hidden=true;requestAnimationFrame(loop);
