@@ -7,8 +7,8 @@ Cole has a sleeveless brown hoodie, jeans, socks, brown clogs, an open school Ch
 ## Play
 
 - Use the counters to set up 1–48 opponents. Drag the fighters around or roll the die to rearrange them.
-- Choose **Presets** for 13 optional battle rules. Hover over an option to read its effect. The names are menu labels for fictional challenges. Only Cole, Trees and Goblins appear on the battlefield.
-- Toggle **Costumes** in that menu to dress up the forest team independently of the selected rule.
+- Choose the **settings sliders** for 13 optional battle rules. Hover over an option to read its effect. Open **Roster** to add individual fighters or a full lineup. Each entry activates its battle rule. Some are special Tree and Goblin variants.
+- Toggle **Costumes** in that menu to dress up the regular forest units independently of the selected rule.
 - Hit **Battle** and Cole handles the fighting. Time **Swing** to hit nearby enemies with the open Chromebook. Characters can knock each other over as they fly.
 - Drag the ground to orbit and use the scroll wheel or pinch to zoom. The **?** button opens the guide.
 

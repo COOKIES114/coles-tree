@@ -1,3 +1,5 @@
+import {isGuest,profiles} from './profiles.js';
+import {check,formation} from './field.js';
 import * as T from 'three';
 import {presets} from './presets.js';
 import {modifiers} from './modifiers.js';
@@ -57,19 +59,22 @@ function sync(){
   $('left').textContent=fight.remaining;
   $('enemyLabel').textContent=fight.remaining===1?'Enemy':'Enemies';
   for(const type of ['tree','goblin']){
-    const n=layout.filter(u=>u.type===type).length;
+    const n=layout.filter(u=>u.type===type&&u.id==null).length;
     $(type).querySelector('output').textContent=n;
     const [minus,plus]=$(type).querySelectorAll('button');
     minus.disabled=!n;plus.disabled=layout.length>limit;
   }
-  $('fight').disabled=layout.length===1;
+  const count=layout.filter(u=>u.id!=null).length;
+  $('cast').textContent=count?'Roster · '+count:'Roster';
+  $('fight').disabled=!fight.remaining||!fight.heroes.length;
 }
 function reset(){
   mode='edit';fight=new Fight(layout,onEvent,chosen);paused=false;speed=1;shake=0;remainder=0;
   people.clear();rings.clear();models.length=0;drag=null;
   for(const u of fight.units){
-    const a=actor(u.type);models.push(a);people.add(a.root);
-    if(costumes&&!u.hero&&!u.guest){
+    const a=actor(u.type,u.id);models.push(a);people.add(a.root);
+    if(!u.guest&&Number.isInteger(u.id))dress(a,u.id);
+    else if(costumes&&!u.hero&&!u.guest){
       const ids=outfits[u.type];
       dress(a,ids[(u.i-1)%ids.length]);
     }
@@ -187,7 +192,7 @@ function button(id,fn){$(id).onclick=()=>{sound(386,611,.081,.041);fn()}}
 for(const type of ['tree','goblin']){
   const [minus,plus]=$(type).querySelectorAll('button');
   plus.onclick=()=>{place(layout,type);overview();reset();sound(423,689)};
-  minus.onclick=()=>{layout.splice(layout.findLastIndex(u=>u.type===type),1);reset();sound(474,215)};
+  minus.onclick=()=>{layout.splice(layout.findLastIndex(u=>u.type===type&&u.id==null),1);reset();sound(474,215)};
 }
 button('fight',start);button('again',start);button('edit',reset);button('stop',reset);
 button('shuffle',()=>{arrange(layout);overview();reset()});button('swing',()=>fight.swing());
@@ -202,10 +207,46 @@ button('full',async()=>{try{if(document.fullscreenElement)await document.exitFul
 button('home',()=>{yaw=0;pitch=.405;zoom=1;$('home').hidden=true});
 button('close',()=>$('dialog').close());
 function panel(choose){
+  $('roster').hidden=true;
   $('heading').textContent=choose?'Battle presets':'How to play';$('instructions').hidden=choose;$('choices').hidden=!choose;
   $('dialog').showModal();$('dialog').scrollTop=0;
 }
 button('help',()=>panel(false));
+function addMember(id){
+  const type=isGuest(id)?'guest':villains[id][1];
+  // Give the newcomer a front-row place on the red half.
+  for(const x of [1.18,3.24,5.3,7.36,9.42,11.48,13.54])for(const z of [.04,2.08,-2.08,4.12,-4.12,6.16,-6.16,8.2,-8.2]){
+    if(!check(layout,type,x,z)){layout.push({type,id,x,z});return}
+  }
+  place(layout,type,id);
+}
+button('cast',()=>{
+  const menu=$('members');menu.replaceChildren();
+  presets.forEach(([label,name,info],i)=>{
+    const item=document.createElement('button'),sub=document.createElement('small');
+    const at=layout.findIndex(u=>u.id===i);
+    item.textContent=label;item.title=info;
+    sub.textContent=name;item.append(sub);item.setAttribute('aria-pressed',at>=0);
+    item.disabled=at<0&&fight.foes.length>=limit;
+    item.onclick=()=>{
+      if(at>=0)layout.splice(at,1);else addMember(i);
+      $('dialog').close();reset();
+    };
+    menu.append(item);
+  });
+  $('all').disabled=fight.foes.filter(u=>u.id==null).length+13>limit;
+  $('remove').disabled=!layout.some(u=>u.id!=null);
+  $('heading').textContent='Roster';$('instructions').hidden=$('choices').hidden=true;$('roster').hidden=false;
+  $('dialog').showModal();$('dialog').scrollTop=0;
+});
+button('all',()=>{
+  presets.forEach((p,id)=>{if(!layout.some(u=>u.id===id))addMember(id)});
+  formation(layout,'wedge');overview();reset();$('dialog').close();
+});
+button('remove',()=>{
+  for(let i=layout.length-1;i>=0;i--)if(layout[i].id!=null)layout.splice(i,1);
+  reset();$('dialog').close();
+});
 button('presets',()=>{
   $('choices').replaceChildren();
   const clothes=document.createElement('button');

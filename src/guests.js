@@ -1,0 +1,40 @@
+import {group,box,ico,rock,tube,patch,branch} from './shapes.js';
+import {profiles} from './profiles.js';
+const dark=0x221c23,white=0xfffaf0;
+export function guest(id,body,head,arm,leg){
+  const p=profiles[id],{skin,hair,top,pants,style,width:w=1}=p;
+  const coat=group(body);coat.scale.set(w,1,w);
+  tube(coat,pants,0,1.27,0,.31,.299,.22,10).scale.z=.71;
+  tube(coat,top,0,1.665,0,.402,.337,.738,10).scale.z=.68;
+  ico(coat,top,0,2,0,.451,.166,.275,1);
+  tube(body,skin,0,2.156,0,.136,.142,.267,10);
+  const h=head(2.462);
+  ico(h,skin,0,.014,0,.253,.312,.248,1);
+  rock(h,skin,0,-.102,.04,.219,.218,.212,1);
+  for(const s of [-1,1]){
+    const a=arm(s,.39*w,1.987),l=leg(s,.169*w,1.304);
+    const short=style==='quarterzip';
+    ico(a,top,0,0,0,.142,.143,.149,1);
+    tube(a,top,0,short?-.252:-.389,0,.141,.105,short?.538:.799,9);
+    if(short)tube(a,skin,0,-.642,0,.107,.082,.292,9);
+    box(a,skin,0,-.856,.036,.187,.24,.212,.31);
+    tube(l,pants,0,-.57,0,.164,.118,1.18,10);
+    box(l,0x282634,0,-1.19,.058,.247,.192,.421,.241);
+    ico(h,skin,.239*s,-.022,0,.053,.086,.047,1);
+    box(h,white,.094*s,.02,.228,.112,.039,.019,.13);
+    box(h,p.eyes??0x443737,s*.089,.022,.242,.044,.047,.016,.17);
+    box(h,hair,.099*s,.076,.224,.146,.036,.033,.13).rotation.z=s*(p.brow??.074);
+  }
+  ico(h,skin,0,-.042,.245,.054,.087,.068);
+  box(h,0x803e38,0,-.144,.24,.137,.017,.013,.12);
+  ico(h,hair,0,.207,-.041,.264,.137,.251,1);
+  for(const s of [-1,1])rock(h,hair,.201*s,.132,-.048,.067,.132,.167);
+  if(style==='quarterzip'){
+    tube(coat,top,0,2.137,0,.201,.225,.128,10);
+    box(coat,0xe1c595,0,2,.27,.016,.263,.013);
+    tube(coat,0xffcb67,0,1.878,.273,.024,.024,.043);
+    box(coat,0xda362d,.18,1.91,.233,.1,.105,.018,.16).rotation.z=.785;
+    for(let i=0;i<6;i++)rock(h,i%2?0xa69d98:0xb9b2ac,(i-2.5)*.071,.27-.01*i,.1,.098,.085,.119).rotation.z=.28;
+    h.rotation.z=.09;
+  }
+}

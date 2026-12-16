@@ -1,3 +1,5 @@
+import {guest} from './guests.js';
+import {isGuest} from './profiles.js';
 import {chromebook} from './chromebook.js';
 import * as T from 'three';
 import {shape,group,box,ico,rock,tube,branch,bake,patch,TAU} from './shapes.js';
@@ -178,12 +180,14 @@ function tree(body,head,arm,leg){
   for(const s of sides)rock(h,0xaccc64,.24*s,1.6,0,.251,.096,.137).rotation.z=s*.613;
 }
 const models={cole,goblin,tree},templates=new Map();
-export function actor(type){
+export function actor(type,id){
+  if(isGuest(id))type=id;
   if(!templates.has(type)){
     const g=group(),bones=[];
     const bone=(n,x,y,z)=>{let b=group(g,x,y,z);b.name=n;bones.push(b);return b};
     const body=bone('body',0,0,0);
-    models[type](body,y=>bone('head',0,y,0),(s,x,y)=>bone('arm'+s,s*x,y,0),(s,x,y)=>bone('leg'+s,s*x,y,0));
+    const make=isGuest(type)?guest.bind(null,type):models[type];
+    make(body,y=>bone('head',0,y,0),(s,x,y)=>bone('arm'+s,s*x,y,0),(s,x,y)=>bone('leg'+s,s*x,y,0));
     for(const b of bones){
       const joints=b.children.filter(child=>child.name);
       for(const j of joints){b.remove(j);bake(j)}
@@ -193,7 +197,7 @@ export function actor(type){
     templates.set(type,g);
   }
   const puppet=templates.get(type).clone(),root=group(),pivot=group(root);
-  const mid={cole:1.615,goblin:.81,tree:1.41}[type];
+  const mid=isGuest(type)?1.32:{cole:1.615,goblin:.81,tree:1.41}[type];
   pivot.position.y=mid;puppet.position.y=-mid;pivot.add(puppet);
   const [body,head,leftArm,leftLeg,rightArm,rightLeg]=['body','head','arm-1','leg-1','arm1','leg1'].map(name=>puppet.getObjectByName(name));
   const elbows=[-1,1].map(s=>puppet.getObjectByName('elbow'+s));
