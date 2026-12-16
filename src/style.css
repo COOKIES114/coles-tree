@@ -144,3 +144,8 @@ header,#score,footer,#rule,#notice,#victory{z-index:2}
 @media(max-width:760px){#controls{gap:1px;font-size:12px}#controls button{padding:0 6px}#controls #speed{width:41px}#controls #pause,#controls #stop{width:34px}#controls .action{font-size:14px;min-width:73px}#controls .action kbd{display:none}#controls .action svg{display:none}}
 @media(max-width:480px){h1{letter-spacing:-.05em;font-size:17px}h1 svg{width:18px}nav button{width:31px}nav svg{width:18px}#home{right:9px}}
 @media(max-width:355px){h1 svg,#full{display:none}#controls #pilot{padding:0 4px}}
+
+@media(min-width:761px) and (max-width:850px){.pick img{width:26px;height:31px}.tools button:not(#cast){width:30px}#cast{padding:0 7px}#setup .pick{font-size:13px}}
+@media(max-width:395px){#setup .tools button:not(#cast){width:27px}#setup .tools svg{width:16px}#setup .tools{gap:0}#cast{padding:0 4px}}
+@media(max-width:340px){#setup .tools button:not(#cast){width:24px}#fight{min-width:66px;padding:0 8px}}
+@media(max-width:710px) and (max-height:540px){#setup .tools button:not(#cast){width:25px}#fight{min-width:63px;padding:0 6px}#fight svg{display:none}#setup .pick img{display:none}}

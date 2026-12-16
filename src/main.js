@@ -85,7 +85,7 @@ function resize(){
   renderer.setPixelRatio(Math.min(1.65,devicePixelRatio,1920/w));renderer.setSize(w,h,false);
   camera.aspect=w/h;
   camera.fov=360/Math.PI*Math.atan(Math.tan(35*Math.PI/360)*Math.max(.92,(camera.aspect<.85?1.39:1.52)/camera.aspect,Math.min(1,1.76/camera.aspect)));
-  camera.updateProjectionMatrix();view();
+  camera.updateProjectionMatrix();view();if($('hint').textContent)hint();
 }
 resize();addEventListener('resize',resize);
 // Render thumbnails once from the same meshes as the battlefield.
@@ -119,6 +119,7 @@ function sync(){
     $(type).querySelector('output').textContent=n;
 
   }
+  $('clear').disabled=!layout.length;
   const count=layout.filter(u=>u.id!=null).length;
   $('cast').textContent=count?'Roster · '+count:'Roster';
   $('fight').disabled=!fight.remaining||!fight.heroes.length;
@@ -272,6 +273,9 @@ for(const type of ['cole','tree','goblin']){
 }
 selectTool('cole');
 button('erase',()=>selectTool('erase'));
+button('clear',()=>{
+  snapshot();layout.length=0;chosen=-1;selectTool('cole');$('home').click();reset();
+});
 button('back',()=>{
   if(!history.length)return;
   layout.splice(0,layout.length,...history.pop());reset();

@@ -106,3 +106,13 @@ test('empty opening and a multi-hit fight with a complete elimination record',()
   assert.ok(match.time>4);
   assert.deepEqual(match.eliminations.map(u=>u.id),[4]);
 });
+test('all 13 roster choices can fight together and appear once in the report',()=>{
+  const layout=[{type:'cole',x:-7,z:0}];
+  presets.forEach((preset,id)=>place(layout,isGuest(id)?'guest':villains[id][1],id));
+  formation(layout,'wedge');
+  const battle=new Fight(layout);
+  while(battle.remaining&&battle.time<145)battle.step(1/90);
+  assert.equal(battle.remaining,0);
+  assert.equal(battle.heroes[0].dead,false);
+  assert.deepEqual(new Set(battle.eliminations.map(u=>u.id)),new Set(presets.keys()));
+});

@@ -188,7 +188,7 @@ export class Fight{
       u.phase+=dt*(tree?5.62:hero?10.96:12.18)*(.36+.64*u.walk);
       u.lean+=(u.walk*.15-u.lean)*dt*9;
       u.hop=Math.abs(Math.sin(u.phase))*u.walk*.134;
-      if(!hero&&!tree&&this.has(7))u.hop+=.473;
+      if(u.type==='goblin'&&this.has(7))u.hop+=.473;
       if(this.has(5))u.hop+=Math.max(0,Math.sin((this.time%.85)*Math.PI/.61))*.91;
     }
     for(let i=0;i<this.units.length;i++){
