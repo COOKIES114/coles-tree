@@ -114,3 +114,7 @@ h3{margin:20px 0 5px;font-size:16px}
 #members button[aria-pressed=true]::after{content:'✓';position:absolute;right:12px;top:10px}
 #members button{position:relative}
 @media(max-width:420px){.tools button{padding:0 6px}#cast{font-size:13px}.tools svg{width:17px}#presets,#shuffle{width:31px}}
+
+#members button{padding-left:59px;min-height:62px}
+#members img{position:absolute;left:7px;width:44px;height:47px;top:50%;transform:translateY(-50%);background:#e0e8e4;border-radius:9px}
+@media(max-width:500px){#members button{padding:7px 4px 7px 41px;font-size:12px}#members small{font-size:10px}#members img{width:33px;height:38px;left:4px}#members button[aria-pressed=true]::after{display:none}}

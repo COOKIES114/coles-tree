@@ -12,5 +12,5 @@ export const presets=[
   ['Tom Perl','Silver Mode','Knockback rebounds onto Cole and enemies ricochet.'],
   ['James Karl','Palette Swap','Three colorful decoys draw enemies away from Cole.'],
   ['Antonio Brown','Route Runner','Enemies dodge sideways as Cole closes in.'],
-  ['EDP','Cupcake Bait','A cupcake turns the last enemy into a giant.']
+  ['EDP445','Cupcake Bait','A cupcake turns the last enemy into a giant.']
 ];

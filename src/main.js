@@ -54,6 +54,25 @@ function resize(){
   camera.updateProjectionMatrix();view();
 }
 resize();addEventListener('resize',resize);
+// Render thumbnails once from the same meshes as the battlefield.
+const portraits=new Map();
+function portrait(type,id){
+  const key=id??type;
+  if(!portraits.has(key)){
+    const studio=new T.Scene(),model=actor(type,id),guest=isGuest(id);
+    if(id!=null&&!guest)dress(model,id);
+    const [center,r]=guest?[2.31,.636]:type==='tree'?[1.89,1.39]:type==='cole'?[2.72,.814]:[1.274,.917];
+    const lens=new T.OrthographicCamera(-r,r,r,-r,.01,12);
+    lens.position.set(0,center+.48,6);lens.lookAt(0,center,0);
+    const keylight=new T.DirectionalLight(0xfff5ec,2.3);
+    keylight.position.set(-3,5,4);model.root.rotation.y=type==='cole'?.35:-.35;
+    studio.add(model.root,keylight,new T.HemisphereLight(0xffffff,0xffd8c3,1.86));
+    renderer.setPixelRatio(1);renderer.setSize(124,124,false);renderer.render(studio,lens);
+    portraits.set(key,canvas.toDataURL());resize();
+  }
+  const img=new Image();img.src=portraits.get(key);img.alt='';img.draggable=false;return img;
+}
+
 const ringGeo=new T.RingGeometry(.947,1,64),heroRing=new T.MeshBasicMaterial({color:0x177d9d}),foeRing=new T.MeshBasicMaterial({color:0xbf503b});
 function sync(){
   $('left').textContent=fight.remaining;
@@ -226,7 +245,7 @@ button('cast',()=>{
     const item=document.createElement('button'),sub=document.createElement('small');
     const at=layout.findIndex(u=>u.id===i);
     item.textContent=label;item.title=info;
-    sub.textContent=name;item.append(sub);item.setAttribute('aria-pressed',at>=0);
+    sub.textContent=name;item.append(sub);item.prepend(portrait(isGuest(i)?'guest':villains[i][1],i));item.setAttribute('aria-pressed',at>=0);
     item.disabled=at<0&&fight.foes.length>=limit;
     item.onclick=()=>{
       if(at>=0)layout.splice(at,1);else addMember(i);

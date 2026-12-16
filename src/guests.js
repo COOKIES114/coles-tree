@@ -67,4 +67,18 @@ export function guest(id,body,head,arm,leg){
     }
     box(h,0xe4d9c9,-.257,-.11,-.113,.115,.664,.166,.07).rotation.z=-.194;
   }
+  if(style==='writer'){
+    // Fictional diary keeper.
+    rock(h,hair,0,.051,-.149,.293,.372,.237,1);
+    for(const s of [-1,1]){
+      rock(h,hair,.233*s,-.089,-.077,.095,.277,.167,1);
+      rock(h,hair,.13*s,.179,.131,.157,.106,.114,1).rotation.z=-s*.456;
+      branch(coat,white,[s*.157,2.116,.175],[0,1.958,.272],.044,.04);
+    }
+    rock(h,0xe6aa2d,.225,.196,.13,.066,.048,.044);
+    const book=group(coat,0,1.612,.286);book.rotation.z=-.14;
+    box(book,0xdb6249,0,0,0,.402,.509,.122,.052);
+    box(book,0xffe2a0,0,.076,.068,.25,.092,.01);
+    box(book,0xfbba44,-.157,0,.068,.035,.501,.017);
+  }
 }
