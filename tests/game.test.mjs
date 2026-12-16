@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Fight,initial,place,limit,arrange} from '../src/sim.js';
+import {presets} from '../src/presets.js';
+import {actor} from '../src/cast.js';
+import {villains,dress} from '../src/roster.js';
+function simulate(setup,rule,slam){
+  const fight=new Fight(setup,()=>{},rule);
+  if(slam){assert.ok(fight.slam());assert.ok(!fight.slam())}
+  fight.hit(fight.cole,fight.foes[0]);
+  while(fight.remaining&&fight.time<35)fight.step(1/90);
+  assert.equal(fight.remaining,0,'battle must finish');
+  assert.equal(fight.kos,setup.length-1);
+  assert.equal(fight.cole.dead,false);
+  for(const unit of fight.units)for(const key of ['x','z','y','vx','vz','tilt'])assert.ok(Number.isFinite(unit[key]),key);
+}
+test('rig joints and all costume attachments',()=>{
+  for(const type of ['cole','tree','goblin']){
+    const model=actor(type);
+    assert.equal(model.head.name,'head');assert.equal(model.legs[1].name,'leg1');assert.equal(model.arms[0].name,'arm-1');
+    villains.forEach(([,t],i)=>{if(t===type)dress(model,i)});
+    assert.equal(actor(type).head.children.length,1);
+  }
+});
+test('the default battle completes and leaves the original formation intact',()=>{
+  const a=initial();simulate(a,-1,false);assert.deepEqual(a,initial());
+});
+for(let i=-1;i<presets.length;i++){
+  test('infinite health, lone enemy and full crowd in '+(presets[i]?.[1]||'Classic'),()=>{
+    for(const type of ['tree','goblin']){
+      const a=initial().slice(0,1);
+      place(a,type);simulate(a,i,false);
+      while(a.length<=limit)place(a,type);
+      assert.equal(place(a,type),null);arrange(a);simulate(a,i,false);simulate(a,i,true);
+    }
+  });
+}

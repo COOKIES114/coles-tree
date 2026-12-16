@@ -1,0 +1,19 @@
+{
+  "name": "coles-tree",
+  "version": "1.0.0",
+  "description": "One invincible guy versus an unreasonable amount of nature.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@fontsource/lilita-one": "5.3.1",
+    "@fontsource/nunito": "5.3.1",
+    "esbuild": "0.28.2"
+  }
+}

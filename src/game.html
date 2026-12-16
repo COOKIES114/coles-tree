@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#69c5ed">
+<title>Cole's Tree • Battle Simulator</title>
+<style>/*CSS*/</style></head>
+<body>
+<canvas id="game" aria-label="Battlefield. Drag a fighter to position it, or drag the clearing to orbit."></canvas>
+<svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="play" viewBox="0 0 24 24"><path d="M5 3Q5 0 8 2L22 10Q24 12 22 14L8 22Q5 24 5 21Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="pauseIcon" viewBox="0 0 24 24"><path d="M7 4V20M17 4V20" stroke-width="6"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M2 9H6L12 4V20L6 15H2Z" fill="currentColor"/><path d="M16 8Q20 12 16 16M19 4Q26 12 19 20"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M2 9H6L12 4V20L6 15H2Z" fill="currentColor"/><path d="M16 9L22 15M16 15L22 9"/></symbol>
+<symbol id="fullscreen" viewBox="0 0 24 24"><path d="M9 3H3V9M15 3H21V9M3 15V21H9M15 21H21V15" stroke-width="3.5"/></symbol>
+<symbol id="reroll" viewBox="0 0 24 24"><g transform="rotate(-16,12,12)"><rect x="3" y="3" width="18" height="18" rx="4" fill="currentColor"/><path d="M8 8h.01M16 8h.01M8 16h.01M16 16h.01M12 12h.01" stroke="#fffae6" stroke-width="3.4"/></g></symbol>
+<symbol id="undo" viewBox="0 0 24 24"><path d="M3 4V11H10M3 11A9 9 0 1 1 6 19" stroke-width="3.2"/></symbol>
+<symbol id="bolt" viewBox="0 0 24 24"><path d="M12 2L3 14H11L9 22L21 9H13L16 2Z" fill="currentColor"/></symbol>
+<symbol id="crown" viewBox="0 0 24 24"><path d="M1 6L7 10L12 3L17 10L23 6L20 19H4Z" fill="#ffda23" stroke="#452618" stroke-width="1.8"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19" stroke-width="4"/></symbol>
+</defs></svg>
+<h1 aria-label="Cole's Tree"><span>COLE’S</span><b>TREE</b><svg viewBox="0 0 62 55"><path fill="#71c730" d="M23 47Q5 42 8 10Q33 14 23 47M25 44Q22 13 56 14Q53 41 25 44" stroke="#32202a" stroke-width="5"/><path d="M24 46L42 26M23 45L16 26" stroke="#397634" stroke-width="3"/></svg></h1>
+<div id="score"><div class="blue team"><img data-unit="cole" alt="Cole"><svg viewBox="0 0 44 24" aria-label="Invincible"><path d="M22 12 C12 -4 3 3 3 12 C3 21 12 28 22 12 S41 3 41 12 S32 28 22 12Z" stroke="white" stroke-width="5.5"/></svg></div><i>VS</i><div class="red team"><span id="left">5</span><img data-unit="goblin" alt="Enemies"></div></div>
+<nav>
+<button class="round" id="home" title="Reset camera (C)" hidden><svg><use href="#undo"/></svg></button>
+<button class="round" id="audio" title="Toggle sound (M)"><svg><use href="#sound"/></svg></button>
+<button class="round" id="help" title="How to play" aria-label="How to play">?</button>
+<button class="round" id="full" title="Fullscreen (F)"><svg><use href="#fullscreen"/></svg></button>
+</nav>
+<div id="tag"><svg><use href="#crown"/></svg>COLE</div>
+<div id="fx"></div>
+<footer id="setup">
+<button id="shuffle" class="round" title="Shuffle positions" aria-label="Shuffle positions"><svg><use href="#reroll"/></svg></button>
+<div class="unit" id="tree"><img data-unit="tree" alt=""><div>Trees<div class="step"><button aria-label="Remove a tree">−</button><output>2</output><button aria-label="Add a tree">+</button></div></div></div>
+<div class="unit" id="goblin"><img data-unit="goblin" alt=""><div>Goblins<div class="step"><button aria-label="Remove a goblin">−</button><output>3</output><button aria-label="Add a goblin">+</button></div></div></div>
+<button id="presets" class="lilac" title="Choose a battle preset"><svg><use href="#bolt"/></svg>Presets</button>
+<button id="fight" class="action" title="Start battle (Space)"><svg><use href="#play"/></svg>Battle</button>
+</footer>
+<footer id="controls" hidden>
+<button id="stop" class="round" title="Back to setup (R)"><svg><use href="#undo"/></svg></button>
+<button id="pause" class="round" title="Pause (Space)"><svg><use href="#pauseIcon"/></svg></button>
+<button id="speed" class="round" title="Change speed (S)">1×</button>
+<button id="slam" class="action" title="Super slam (E)"><svg><use href="#bolt"/></svg><span>Slam</span></button>
+</footer>
+<div id="rule" hidden></div><div id="notice" role="status" hidden></div>
+<section id="victory" hidden><h2>Cole wins!</h2><p id="stats"></p><div><button id="edit">Setup</button><button class="action" id="again"><svg><use href="#undo"/></svg>Replay</button></div></section>
+<dialog id="dialog"><button class="round" id="close" title="Close"><svg><use href="#cross"/></svg></button><h2 id="heading">How to play</h2>
+<div id="instructions"><p>Cole is invincible. See how quickly he can clear the forest. Presets change the rules for the whole enemy team. You can switch on costumes separately.</p>
+<p><strong>Set up</strong>Use + and − to build a crowd of up to 16. Drag any fighter to move them. Roll the die to shuffle.</p>
+<p><strong>Battle</strong>Cole fights automatically. Press <kbd>E</kbd> to slam nearby enemies, <kbd>Space</kbd> to pause, <kbd>S</kbd> for speed and <kbd>R</kbd> for setup.</p>
+<p><strong>Camera</strong>Drag the ground to orbit. Scroll to zoom and press <kbd>C</kbd> to reset.</p></div>
+<div id="choices" hidden></div></dialog>
+<div id="loading">Growing the forest…</div>
+<!--CREDITS--><script>/*JS*/</script></body></html>
