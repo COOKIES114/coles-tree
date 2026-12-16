@@ -18,28 +18,28 @@ export function effects(scene,overlay,project){
         life:.351+Math.random()*.48,spin:Math.random()*18,width:.062+Math.random()*.097,col:new T.Color(colors[j%colors.length])});
     }
   }
-  function word(p,text,c='#ffe836'){
+  function word(p,text,c='#fff'){
     const el=document.createElement('div');el.className='word';el.textContent=text;el.style.color=c;
     overlay.append(el);words.push({el,x:p.x,z:p.z,y:p.type==='tree'?2.25:1.8,age:0});
   }
   function event(name,u,fight){
     if(name==='slam'){
       wave(u,0xfffbee,6.26,.47);wave(u,0xffcc11,5.32,.54);
-      burst(u,[0xffc421,0xfff3cc,0xff6822],74,6.8,.21);word(u,'SLAM!');
+      burst(u,[0xffc421,0xfff3cc,0xff6822],44,6.8,.21);word(u,'Slam');
     }else if(name==='hit'){
-      burst(u,u.type==='tree'?[0x86b717,0x975225,0xffdf36,0xffae0d]:[0xfcd732,0xffffff,0xff842c,0xc451e8],25,4.14);
+      burst(u,u.type==='tree'?[0x86b717,0x975225,0xffdf36,0xffae0d]:[0xfcd732,0xffffff,0xff842c,0xc451e8],15,4.14);
       wave(u,0xfff3aa);
-      if(words.length<2)word(u,fight.combo>1?fight.combo+'× KO!':'POW!');
-      else if(fight.combo>2)words[1].el.textContent=fight.combo+'× KO!';
+      if(words.length<2&&fight.combo>1)word(u,fight.combo+'× KO');
+      else if(fight.combo>2)words[words.length-1].el.textContent=fight.combo+'× KO';
     }else if(name==='guard'||name==='block'){
       burst(u,[0x38acff,0xbaefff,0xffffff],13,3.17);
-      if(!words.length)word(u,name==='guard'?'CRACK!':'0 DMG','#8be8ff');
+      if(!words.length)word(u,name==='guard'?'Blocked':'0 damage','#8be8ff');
     }else if(name==='beat'){
       wave(u,0xea79ff,6,.48);
     }else if(name==='bounce'||name==='poof'){
       burst(u,[0xffe7b7,0xfffcdd,0xffd781],12,2.13,.41);
     }else if(name==='win'){
-      burst(u,[0xffce22,0xff5331,0x29b8fb,0xfff6ed,0xb270ff],165,7.2,1.9);
+      burst(u,[0xffce22,0xff5331,0x29b8fb,0xfff6ed,0xb270ff],83,6.1,1.9);
     }
   }
   function update(dt){

@@ -1,16 +1,16 @@
-// The menu labels select team-wide physics rules. They are never actors.
+// Menu labels select physics rules. The two forest units stay the same.
 export const presets=[
-  ['Darth Vader','Gravity well','The forest pulls Cole toward its center.'],
-  ['Hitler','Tight formation','Enemies group up before they advance.'],
-  ['Bin Laden','Dust cloud','The whole team vanishes in a puff and swaps positions.'],
-  ['Anne Frank','Page turn','The lineup flips across the clearing.'],
-  ['Jeffrey Epstein','Elastic floor','Fighters bounce high when they land.'],
-  ['P. Diddy','Bass drop','All enemies jump to a shared beat.'],
-  ['Netanyahu','Bark barrier','Each enemy can shrug off one hit.'],
-  ['Genghis Khan','Great charge','The whole team rushes Cole at double speed.'],
-  ['Charlie Kirk','Cross talk','The two flanks zigzag past each other.'],
-  ['Tom Perl','Pearl roll','Defeated enemies ricochet off the edges.'],
-  ['James Karl','Big time','All enemies grow to giant size.'],
-  ['Antonio Brown','Quick cut','Enemies sidestep as Cole approaches.'],
-  ['EDP','Overdrive','The last enemy standing goes into overdrive.']
+  ['Darth Vader','Gravity Well','All fighters are pulled toward the center of the clearing.'],
+  ['Hitler','Bad Orders','The forest team bunches up before charging Cole.'],
+  ['Bin Laden','Vanishing Act','Trees and goblins swap positions in a puff of dust.'],
+  ['Anne Frank','Dear Diary','Cole is pulled back to his starting position once.'],
+  ['Jeffrey Epstein','Private Island','A temporary boundary pushes enemies away from Cole.'],
+  ['P. Diddy','Bass Drop','Everyone bounces to a shared beat.'],
+  ['Netanyahu','Coalition','The forest team links up and blocks one hit per fighter.'],
+  ['Genghis Khan','Steppe Rush','Enemies charge at double speed. Goblins ride wooden horses.'],
+  ['Charlie Kirk','Change My Mind','A table distracts Cole while the enemy team flanks him.'],
+  ['Tom Perl','Silver Mode','Knockback rebounds onto Cole and enemies ricochet.'],
+  ['James Karl','Palette Swap','Three colorful decoys draw enemies away from Cole.'],
+  ['Antonio Brown','Route Runner','Enemies dodge sideways as Cole closes in.'],
+  ['EDP','Cupcake Bait','A cupcake turns the last enemy into a giant.']
 ];

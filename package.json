@@ -9,11 +9,10 @@
     "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
     "three": "0.180.0"
   },
   "devDependencies": {
-    "@fontsource/lilita-one": "5.3.1",
-    "@fontsource/nunito": "5.3.1",
     "esbuild": "0.28.2"
   }
 }

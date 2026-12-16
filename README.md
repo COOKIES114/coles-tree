@@ -2,7 +2,7 @@
 
 **[Play in the browser](https://cookies114.github.io/coles-tree/)**
 
-Cole has a brown hoodie, jeans, socks, brown clogs and infinite health. Set him loose in a forest clearing and see how quickly he can clear a crowd of angry Trees and Goblins.
+Cole has a sleeveless brown hoodie, jeans, socks, brown clogs and infinite health. Set him loose in a forest clearing and see how quickly he can clear a crowd of angry Trees and Goblins.
 
 ## Play
 
@@ -10,7 +10,7 @@ Cole has a brown hoodie, jeans, socks, brown clogs and infinite health. Set him 
 - Choose **Presets** for 13 optional battle rules. Hover over an option to read its effect. The names are menu labels for fictional challenges. Only Cole, Trees and Goblins appear on the battlefield.
 - Toggle **Costumes** in that menu to dress up the forest team independently of the selected rule.
 - Hit **Battle** and Cole handles the fighting. Time **Slam** to launch nearby enemies into the air. Characters can knock each other over as they fly.
-- Drag the ground to orbit and use the scroll wheel to zoom. The **?** button opens the guide.
+- Drag the ground to orbit and use the scroll wheel or pinch to zoom. The **?** button opens the guide.
 
 | Key | Action |
 | --- | --- |
@@ -22,6 +22,26 @@ Cole has a brown hoodie, jeans, socks, brown clogs and infinite health. Set him 
 | M | Toggle audio |
 | F | Toggle fullscreen |
 
+## Battle presets
+
+All modifiers are optional. **Classic** starts without a modifier. Cole is always invincible.
+
+| Preset | Effect |
+| --- | --- |
+| Gravity Well | Pulls everyone toward the center. |
+| Bad Orders | Sends the forest team into a tight formation. |
+| Vanishing Act | Swaps enemies in a cloud of dust. |
+| Dear Diary | Rewinds Cole to his starting position once. |
+| Private Island | Pushes opponents away from Cole for a moment. |
+| Bass Drop | Makes everyone bounce in rhythm. |
+| Coalition | Links opponents until they block their first hit. |
+| Steppe Rush | Doubles enemy speed and puts goblins on wooden horses. |
+| Change My Mind | A table distracts Cole as opponents flank him. |
+| Silver Mode | Reflects knockback and lets fallen enemies rebound. |
+| Palette Swap | Three colored decoys divert the first rush. |
+| Route Runner | Gives each opponent a sidestep. |
+| Cupcake Bait | The final opponent grows and charges. |
+
 ## Run offline
 
 Use **Code → Download ZIP**, extract it and open the HTML file in a browser with WebGL 2. All models and sounds are generated locally. No account, CDN or server is needed.
@@ -32,4 +52,4 @@ Use Node.js 20 or later. Run `npm ci`, then `npm test` and `npm run build`. The 
 
 The simulation advances in fixed steps of 1/90 second. The test suite covers the rig joints, costumes, invincibility, character limit, knockouts and all preset rules.
 
-Built with Three.js, Lilita One and Nunito. Their licenses are embedded in the HTML.
+Built with Three.js and Manrope. Their licenses are embedded in the HTML.

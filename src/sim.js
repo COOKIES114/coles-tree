@@ -1,11 +1,11 @@
 // Fixed-step simulation. Only enemies have a defeated state.
-const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),length=Math.hypot;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),length=Math.hypot;
 export const limit=16;
 export function initial(){
   return [
     {type:'cole',x:-3.86,z:.61},
-    {type:'tree',x:1.74,z:-1.89},{type:'tree',x:4.76,z:-1.11},
-    {type:'goblin',x:.95,z:.96},{type:'goblin',x:2.95,z:.37},{type:'goblin',x:4.53,z:1.67}
+    {type:'tree',x:1.52,z:-2.28},{type:'tree',x:4.59,z:-1.82},
+    {type:'goblin',x:.38,z:1.04},{type:'goblin',x:2.72,z:.08},{type:'goblin',x:4.56,z:1.83}
   ];
 }
 export const radius=t=>t==='tree'?.82:t==='cole'?.59:.53;
@@ -35,10 +35,14 @@ export class Fight{
     this.emit=emit;this.time=0;this.kos=0;this.combo=0;this.last=-5;this.best=0;this.cool=0;
     this.units=layout.map((p,i)=>({...p,i,vx:0,vz:0,y:0,vy:0,lean:0,tilt:0,spin:0,
       phase:i*1.651,walk:0,wind:0,punch:0,delay:.5+(i*37%10)*.068,stagger:0,dead:false,
-      facing:i?-.743:.816,rad:radius(p.type)*(rule===10&&i?1.24:1),side:1,hop:0,swivel:0,
-      size:rule===10&&i?1.36:1,guard:!!i&&rule===6,immune:0,evaded:false}));
+      facing:i?-.686:.78,rad:radius(p.type),side:1,hop:0,swivel:0,
+      size:1,guard:!!i&&rule===6,immune:0,evaded:false}));
     this.cole=this.units[0];
     this.foes=this.units.slice(1);
+    this.origin={x:this.cole.x,z:this.cole.z};
+    this.table={x:clamp(this.cole.x+1.2,-5,5),z:clamp(this.cole.z-1.6,-3,2.4)};
+    this.decoys=[{x:-.85,z:-2.45},{x:1.14,z:.38},{x:-1.55,z:1.96}];
+    this.island=0;this.giant=null;
   }
   get remaining(){return this.foes.length-this.kos}
   hit(u,from,boost=1){
@@ -52,6 +56,9 @@ export class Fight{
     const a=aim(from,u)+(Math.random()-.5)*.321;
     const power=(u.type==='tree'?5.35:7.42)*boost;
     u.vx=Math.sin(a)*power;u.vz=Math.cos(a)*power;u.vy=(5.76+Math.random()*2.06)*boost;
+    if(this.rule===9&&from===this.cole){
+      from.vx-=u.vx*.78;from.vz-=u.vz*.78;from.stagger=1;this.emit('guard',from);
+    }
     u.spin=(Math.random()>.5?1:-1)*(6+Math.random()*5);u.swivel=4+Math.random()*7;
     this.combo=this.time-this.last<1.42?this.combo+1:1;
     this.best=Math.max(this.combo,this.best);this.last=this.time;
@@ -67,19 +74,35 @@ export class Fight{
     this.time+=dt;this.cool=Math.max(0,this.cool-dt);
     const c=this.cole,live=this.foes.filter(e=>!e.dead);
     if(live.length&&this.time>=this.nextEvent){
-      this.nextEvent+=2.15;
-      if(this.rule===2||this.rule===3){
-        const before=live.map(e=>[e.x,e.z]);
-        live.forEach((u,i)=>{
-          this.emit('poof',u);
-          if(this.rule===2){
-            [u.x,u.z]=before[(i+1)%live.length];
-            u.z=u.z<0?u.z+1.86:u.z-1.86;
-          }else u.x=-u.x;
-          this.emit('poof',u);
-        });
+      this.nextEvent+=2.7;
+      if(this.rule===2){
+        const trees=live.filter(u=>u.type==='tree'),goblins=live.filter(u=>u.type==='goblin');
+        const queue=[];
+        while(trees.length||goblins.length){
+          if(trees.length)queue.push(trees.pop());
+          if(goblins.length)queue.push(goblins.pop());
+        }
+        for(let i=0;i<queue.length;i+=2){
+          const a=queue[i],b=queue[i+1];
+          if(b){[a.x,b.x]=[b.x,a.x];[a.z,b.z]=[b.z,a.z];this.emit('poof',b)}
+          else a.z=a.z<0?a.z+1.93:a.z-1.93;
+          this.emit('poof',a);
+        }
       }
-      if(this.rule===5)this.emit('beat',live[0]);
+      if(this.rule===3&&this.time<1){
+        this.emit('poof',c);Object.assign(c,this.origin,{vx:0,vz:0,wind:0});this.emit('poof',c);
+      }
+    }
+    if(this.rule===4){
+      this.island=Math.max(0,Math.sin(Math.PI*Math.min(1,this.time/1.54)))*2.59;
+      if(this.island>0)for(const u of live){
+        const r=length(u.x-c.x,u.z-c.z),a=aim(c,u),force=Math.max(0,this.island+u.rad-r)*dt*45;
+        u.vx+=Math.sin(a)*force;u.vz+=Math.cos(a)*force;
+      }
+    }
+    if(this.rule===5&&live.length&&Math.floor((this.time-dt)/.85)<Math.floor(this.time/.85))this.emit('beat',c);
+    if(this.rule===12&&live.length===1&&!this.giant){
+      this.giant=live[0];this.giant.size=1.52;this.emit('poof',this.giant);
     }
     for(const u of this.units){
       if(u.dead){
@@ -93,7 +116,7 @@ export class Fight{
         if(u.y<-.22){
           u.y=-.22;
           if(u.vy< -1.68){u.bounces++;this.emit('bounce',u)}
-          u.vy=Math.abs(u.vy)*(this.rule===4?.96:.366);u.vx*=.682;u.vz*=.682;u.spin*=.51;u.swivel*=.49;
+          u.vy=Math.abs(u.vy)*.366;u.vx*=.682;u.vz*=.682;u.spin*=.51;u.swivel*=.49;
         }
         if(u.down<(this.rule===9?1.45:.5)&&u.y<1.38)for(const e of live){
           if(!e.dead&&length(e.x-u.x,e.z-u.z)<e.rad+u.rad-.16)this.hit(e,u,.88);
@@ -102,9 +125,8 @@ export class Fight{
       }
       const hero=u===c,tree=u.type==='tree';
       u.immune=Math.max(0,u.immune-dt);
-      if(hero&&this.rule===0&&live.length&&this.time<1.62){
-        u.vx+=live.reduce((sum,e)=>sum+e.x-c.x,0)*dt*6/live.length;
-        u.vz+=live.reduce((sum,e)=>sum+e.z-c.z,0)*dt*6/live.length;
+      if(this.rule===0&&live.length&&this.time<1.72){
+        u.vx-=u.x*dt*7.5;u.vz-=u.z*dt*7.5;
       }
       let target=c,dist=Infinity;
       if(hero){
@@ -113,7 +135,12 @@ export class Fight{
           const r=length(u.x-e.x,u.z-e.z)-e.rad;
           if(r<dist){target=e;dist=r}
         }
-      }else dist=length(u.x-c.x,u.z-c.z)-u.rad;
+      }else {
+        if(this.rule===10&&this.time<1.86)target=this.decoys[(u.i-1)%3];
+        dist=length(u.x-target.x,u.z-target.z)-u.rad;
+      }
+      const distracted=hero&&this.rule===8&&this.time<1.03&&live.length;
+      if(distracted){target=this.table;dist=length(u.x-target.x,u.z-target.z)}
       u.delay=Math.max(0,u.delay-dt);
       u.punch=Math.max(0,u.punch-dt*3.55);
       u.stagger=Math.max(0,u.stagger-dt*4.25);
@@ -121,7 +148,7 @@ export class Fight{
       u.facing=turn(u.facing,hero&&target===c?.18:dir,dt);
       let speed=hero?2.86:tree?.87:1.53;
       if(!hero&&this.rule===7)speed*=2;
-      if(!hero&&this.rule===12&&live.length===1){speed*=3;u.size=1.38}
+      if(u===this.giant)speed*=2.3;
       if(!hero&&this.rule===1&&this.time<.93){
         const center=live.reduce((v,e)=>[v[0]+e.x/live.length,v[1]+e.z/live.length],[0,0]);
         u.vx+=(center[0]-u.x)*dt*11;
@@ -139,7 +166,7 @@ export class Fight{
           u.y=0;u.delay=.35;u.punch=1;this.emit('slam',u);
           for(const e of live)if(length(e.x-u.x,e.z-u.z)<5.62)this.hit(e,c,1.27);
         }
-      }else if(target!==u){
+      }else if(target!==u&&!distracted){
         if(u.wind>0){
           speed*=.1;u.wind-=dt;
           if(u.wind<=0){
@@ -148,7 +175,7 @@ export class Fight{
               this.emit('swing',u);
               for(const e of live)if(length(e.x-c.x,e.z-c.z)<e.rad+1.12)this.hit(e,c);
               u.vx+=Math.sin(dir)*1.95;u.vz+=Math.cos(dir)*1.95;
-            }else if(dist<1.25){
+            }else if(dist<1.25&&target===c){
               c.stagger=1;c.vx+=Math.sin(dir)*.722;c.vz+=Math.cos(dir)*.722;
               this.emit('block',u);
             }
@@ -166,8 +193,8 @@ export class Fight{
       u.phase+=dt*(tree?5.62:hero?10.96:12.18)*(.36+.64*u.walk);
       u.lean+=(u.walk*.15-u.lean)*dt*9;
       u.hop=Math.abs(Math.sin(u.phase))*u.walk*.134;
-      if(!hero&&this.rule===4)u.hop+=Math.abs(Math.sin(this.time*4.7+u.i))*.62;
-      if(!hero&&this.rule===5)u.hop+=Math.max(0,Math.sin((this.time-.59)*TAU/.71667))*.91;
+      if(!hero&&!tree&&this.rule===7)u.hop+=.473;
+      if(this.rule===5)u.hop+=Math.max(0,Math.sin((this.time%.85)*Math.PI/.61))*.91;
     }
     for(let i=0;i<this.units.length;i++){
       const a=this.units[i];if(a.dead)continue;
