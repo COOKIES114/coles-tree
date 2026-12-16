@@ -105,4 +105,17 @@ export function guest(id,body,head,arm,leg){
     for(let i=0;i<5;i++)rock(h,i%2?0xd8d5d6:0xe6e2df,(i-2)*.074,.261+.029*Math.cos(i),.099,.111,.064,.131,1).rotation.z=-.24;
     box(coat,0xe6ddbf,.222,1.983,.291,.053,.041,.017).rotation.z=.63;
   }
+  if(style==='listener'){
+    h.scale.set(1.43,1.26,1.24);
+    for(const s of [-1,1]){
+      box(h,0x3b1d16,s*.111,.112,.223,.166,.059,.05,.23).rotation.z=s*.293;
+      ico(h,0xe88457,s*.291,.025,-.018,.109,.18,.073,1);
+      ico(h,0xad4834,s*.306,.03,.034,.063,.133,.041,1);
+    }
+    for(let i=-1;i<=1;i++)rock(h,0xe34026,i*.092,.293,.035,.083,.156-Math.abs(i)*.047,.122).rotation.z=-i*.38;
+    const hand=group(h,-.46,-.033,-.057);hand.rotation.z=.31;
+    ico(hand,0xe39a67,0,0,0,.111,.119,.065,1);
+    for(let i=0;i<4;i++)ico(hand,0xe79e73,(i-1.5)*.054,.116,0,.035,.131,.051,1);
+    ico(hand,0xd68152,.114,.016,.06,.046,.112,.057).rotation.z=-.53;
+  }
 }

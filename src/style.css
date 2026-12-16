@@ -139,3 +139,8 @@ header,#score,footer,#rule,#notice,#victory{z-index:2}
 @media(max-width:378px){#setup .tools button:not(#cast){width:26px}#fight svg{display:none}.pick img{width:27px;height:30px}.pick{font-size:12px}#cast{font-size:12px;padding:0 5px}}
 @media(max-height:540px) and (min-width:550px){#setup{display:flex;width:auto}#hint{bottom:73px;font-size:11px;padding:4px 10px}#setup .pick{height:40px;font-size:12px;padding:2px 4px}#setup .tools button:not(#cast){width:27px}#setup .pick img{width:28px;height:30px}#cast{padding:0 5px}#report{margin:6px auto;padding:7px 12px}#names{font-size:12px}#victory{top:13%}}
 @media(max-height:540px) and (max-width:680px){.pick img{display:none}#fight svg{display:none}#fight{min-width:61px}#setup .pick{padding:1px}}
+
+#pilot[aria-pressed=true]{color:#12618d;background:#d4eaff}
+@media(max-width:760px){#controls{gap:1px;font-size:12px}#controls button{padding:0 6px}#controls #speed{width:41px}#controls #pause,#controls #stop{width:34px}#controls .action{font-size:14px;min-width:73px}#controls .action kbd{display:none}#controls .action svg{display:none}}
+@media(max-width:480px){h1{letter-spacing:-.05em;font-size:17px}h1 svg{width:18px}nav button{width:31px}nav svg{width:18px}#home{right:9px}}
+@media(max-width:355px){h1 svg,#full{display:none}#controls #pilot{padding:0 4px}}
